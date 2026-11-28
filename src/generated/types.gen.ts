@@ -51,12 +51,20 @@ export type Association = {
 };
 
 export type Embedded = {
-    empty?: boolean;
+    [key: string]: {
+        [key: string]: unknown;
+    };
 };
 
 export type HalRepresentation = {
-    _links?: Links;
-    _embedded?: Embedded;
+    _links?: {
+        [key: string]: LinkDto;
+    };
+    _embedded?: {
+        [key: string]: {
+            [key: string]: unknown;
+        };
+    };
     attributes?: {
         [key: string]: JsonNode;
     };
@@ -67,7 +75,7 @@ export type JsonNode = {
 };
 
 export type Links = {
-    empty?: boolean;
+    [key: string]: LinkDto;
 };
 
 export type AssociationResourcePage = {
@@ -748,8 +756,14 @@ export type MatchTeamStatisticsDto = {
      * Entity unique identifier
      */
     uuid?: string;
-    _links?: Links;
-    _embedded?: Embedded;
+    _links?: {
+        [key: string]: LinkDto;
+    };
+    _embedded?: {
+        [key: string]: {
+            [key: string]: unknown;
+        };
+    };
     attributes?: {
         [key: string]: JsonNode;
     };

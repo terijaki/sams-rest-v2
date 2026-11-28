@@ -22,6 +22,7 @@ All issues are upstream API defects, unless noted otherwise.
 | 10  | `embedded-sub-competitions-array`      | `GET /super-competitions`                                             | Medium   | `_embedded.sub_competitions` is a JSON array but spec models `_embedded` values as objects (record), breaking strict validators |
 | 11  | `matchday-date-format`                 | `GET /leagues/{uuid}/match-days`, `GET /match-days`                   | Low      | `matchdate` declared as `format: date-time` but API returns a date-only string (`YYYY-MM-DD`)                                   |
 | 12  | `event-types-array-response`           | `GET /event-types`                                                    | Medium   | Returns a JSON array of event types but spec declares a single `EventType` object                                               |
+| 13  | `hal-links-embedded-refs`              | Most HAL resources                                                    | High     | `_links` / `_embedded` became `$ref` to stub `Links`/`Embedded` types; API still returns link maps and `null`                   |
 
 Slug is the stable code identifier (`src/upstream/bugs.ts`). Numeric `#` is kept for weekly report history.
 
@@ -217,3 +218,13 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 **Workaround:** Patch operation `GET /event-types` response to `{ type: array, items: { $ref: EventType } }` in `src/codegen/operation-patches.ts`.
 
 **Live coverage:** Not probed and not in the API graph. Package API keys often get HTTP 403 for `/event-types` (and `/events`), and the route is association-calendar metadata outside the club-site baseline. The operation patch and SDK methods remain.
+
+---
+
+### Bug 13 — HAL `_links` / `_embedded` collapsed to stub component refs
+
+**Discovered:** 2026-11-28 (swagger regeneration / PR #36 review)  
+**Spec (regression):** DTO `_links` and `_embedded` are bare `$ref`s to `Links` and `Embedded` (`{ empty?: boolean }`); `LinkDto` was removed from components.  
+**Actual:** Responses still use HAL link maps (`{ self: { href: "…" } }`) and often send `null` for unset HAL sections — unchanged API behaviour.  
+**Impact:** Generated Zod uses `zLinks.optional()` / `zEmbedded.optional()`, so `null` fails validation and SDK `responseValidator` throws on live payloads.  
+**Workaround:** Re-inject `LinkDto`, rewrite `Links`/`Embedded` components to map shapes, and expand DTO `$ref`s to nullable HAL maps in `src/codegen/schema-patches.ts` before regenerating.

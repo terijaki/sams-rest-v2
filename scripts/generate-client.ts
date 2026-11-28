@@ -9,7 +9,7 @@
 
 import { createClient } from "@hey-api/openapi-ts";
 import { SAMS_SWAGGER_URL } from "../src/constants";
-import { schemaPatches } from "../src/codegen/schema-patches";
+import { applySchemaPatchPipeline, openApiInputPatch } from "../src/codegen/schema-patches";
 import { operationPatches } from "../src/codegen/operation-patches";
 
 if (process.env.SAMS_API_KEY) {
@@ -46,7 +46,8 @@ await createClient({
   ],
   parser: {
     patch: {
-      schemas: schemaPatches,
+      input: openApiInputPatch,
+      schemas: applySchemaPatchPipeline,
       operations: operationPatches,
     },
   },

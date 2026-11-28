@@ -23,21 +23,9 @@ export const zResponseException = z.object({
     message: z.string().optional()
 });
 
-export const zEmbedded = z.object({
-    empty: z.boolean().optional()
-});
+export const zEmbedded = z.record(z.string(), z.record(z.string(), z.unknown()));
 
 export const zJsonNode = z.record(z.string(), z.unknown());
-
-export const zLinks = z.object({
-    empty: z.boolean().optional()
-});
-
-export const zHalRepresentation = z.object({
-    _links: zLinks.optional(),
-    _embedded: zEmbedded.optional(),
-    attributes: z.record(z.string(), zJsonNode).optional()
-});
 
 /**
  * Address for a location or a person. An address object may be null if no address data is available. For persons this might be the case if the address visibility has been set to private.
@@ -129,17 +117,6 @@ export const zPlayerMatchStatisticsDto = z.object({
     indicators: z.array(zMatchPerformanceIndicatorDto).optional()
 });
 
-export const zMatchTeamStatisticsDto = z.object({
-    uuid: z.string().register(z.globalRegistry, {
-        description: 'Entity unique identifier'
-    }).optional(),
-    _links: zLinks.optional(),
-    _embedded: zEmbedded.optional(),
-    attributes: z.record(z.string(), zJsonNode).optional(),
-    teamName: z.string().optional(),
-    players: z.array(zPlayerMatchStatisticsDto).optional()
-});
-
 export const zSamsScoreAccessCodeDto = z.object({
     accessCode: z.string().optional()
 });
@@ -192,6 +169,14 @@ export const zAssociation = z.object({
     parentUuid: z.string().nullish(),
     level: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullish()
 });
+
+export const zHalRepresentation = z.object({
+    _links: z.record(z.string(), zLinkDto).optional(),
+    _embedded: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+    attributes: z.record(z.string(), zJsonNode).optional()
+});
+
+export const zLinks = z.record(z.string(), zLinkDto);
 
 export const zAssociationResourcePage = z.object({
     totalElements: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
@@ -599,6 +584,17 @@ export const zCompetitionMatchPage = z.object({
     totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     first: z.boolean().optional(),
     last: z.boolean().optional()
+});
+
+export const zMatchTeamStatisticsDto = z.object({
+    uuid: z.string().register(z.globalRegistry, {
+        description: 'Entity unique identifier'
+    }).optional(),
+    _links: z.record(z.string(), zLinkDto).optional(),
+    _embedded: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+    attributes: z.record(z.string(), zJsonNode).optional(),
+    teamName: z.string().optional(),
+    players: z.array(zPlayerMatchStatisticsDto).optional()
 });
 
 export const zLeagueMatchDayDto = z.object({

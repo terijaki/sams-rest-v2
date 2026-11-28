@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { schemaPatches, type SchemaObject } from "./schema-patches";
+import {
+  applySchemaPatchPipeline,
+  halEmbeddedMapProperty,
+  halLinksMapProperty,
+  openApiInputPatch,
+  patchHalDtoProperties,
+  schemaPatches,
+  type SchemaObject,
+} from "./schema-patches";
 
 type PatchableSchema = SchemaObject & {
   properties: Record<string, Record<string, unknown>>;
@@ -189,6 +197,61 @@ describe("schemaPatches", () => {
     expect(schema.properties.name.nullable).toBe(true);
   });
 
+  it("restores HAL link and embedded maps from Links/Embedded $refs (hal-links-embedded-refs)", () => {
+    openApiInputPatch({
+      components: { schemas: {} },
+    });
+    const spec: { components: { schemas: Record<string, unknown> } } = {
+      components: { schemas: {} },
+    };
+    openApiInputPatch(spec);
+    expect(spec.components.schemas.LinkDto).toEqual({
+      type: "object",
+      properties: { href: { type: "string" } },
+    });
+
+    const linksComponent: SchemaObject = {
+      properties: { empty: { type: "boolean" } },
+    };
+    schemaPatches.Links(linksComponent);
+    expect(linksComponent).toEqual({
+      type: "object",
+      additionalProperties: { $ref: "#/components/schemas/LinkDto" },
+    });
+
+    const embeddedComponent: SchemaObject = {
+      properties: { empty: { type: "boolean" } },
+    };
+    schemaPatches.Embedded(embeddedComponent);
+    expect(embeddedComponent).toEqual({
+      type: "object",
+      additionalProperties: { type: "object", additionalProperties: true },
+    });
+
+    const teamSchema: PatchableSchema = {
+      properties: {
+        uuid: { type: "string" },
+        _links: { $ref: "#/components/schemas/Links", nullable: true },
+        _embedded: { $ref: "#/components/schemas/Embedded", nullable: true },
+      },
+    };
+    patchHalDtoProperties(teamSchema);
+    expect(teamSchema.properties._links).toEqual(halLinksMapProperty(true));
+    expect(teamSchema.properties._embedded).toEqual(halEmbeddedMapProperty(true));
+
+    const pipelineSchema: PatchableSchema = {
+      properties: {
+        uuid: { type: "string" },
+        name: { type: "string" },
+        _links: { $ref: "#/components/schemas/Links", nullable: true },
+        _embedded: { $ref: "#/components/schemas/Embedded", nullable: true },
+      },
+    };
+    applySchemaPatchPipeline("TeamDto", pipelineSchema);
+    expect(pipelineSchema.properties._links).toEqual(halLinksMapProperty(true));
+    expect(pipelineSchema.properties.name.nullable).toBe(false);
+  });
+
   it("lists every patched schema name", () => {
     expect(Object.keys(schemaPatches).sort()).toEqual(
       [
@@ -196,11 +259,13 @@ describe("schemaPatches", () => {
         "Association",
         "CompetitionDto",
         "CompetitionMatchDto",
+        "Embedded",
         "LeagueDto",
         "LeagueHierarchyDto",
         "LeagueMatchDayDto",
         "LeagueMatchDto",
         "LeagueRankingsEntryDto",
+        "Links",
         "Location",
         "RefereeTeamDto",
         "SportsclubDto",

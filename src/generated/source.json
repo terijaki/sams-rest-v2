@@ -4929,7 +4929,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -4966,20 +4967,26 @@
       },
       "Embedded": {
         "type": "object",
-        "properties": {
-          "empty": {
-            "type": "boolean"
-          }
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": true
         }
       },
       "HalRepresentation": {
         "type": "object",
         "properties": {
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -4994,10 +5001,8 @@
       },
       "Links": {
         "type": "object",
-        "properties": {
-          "empty": {
-            "type": "boolean"
-          }
+        "additionalProperties": {
+          "$ref": "#/components/schemas/LinkDto"
         }
       },
       "AssociationResourcePage": {
@@ -5020,7 +5025,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5100,7 +5106,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5214,7 +5221,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5262,7 +5270,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -5325,7 +5334,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5372,7 +5382,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5423,7 +5434,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5549,7 +5561,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5597,7 +5610,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -5673,7 +5687,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5799,7 +5814,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5847,7 +5863,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -5899,7 +5916,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5945,7 +5963,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -5992,7 +6011,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6038,7 +6058,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6078,7 +6099,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6126,7 +6148,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -6267,7 +6290,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -6348,7 +6372,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6590,7 +6615,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6734,10 +6760,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6794,7 +6827,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nullable": true
           },
@@ -6848,7 +6882,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -6898,7 +6933,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7140,7 +7176,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7186,7 +7223,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7278,7 +7316,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7324,7 +7363,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7372,7 +7412,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7507,7 +7548,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
@@ -7552,7 +7594,8 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "attributes": {
