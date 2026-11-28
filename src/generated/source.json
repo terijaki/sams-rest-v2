@@ -4920,11 +4920,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -4960,20 +4967,26 @@
       },
       "Embedded": {
         "type": "object",
-        "properties": {
-          "empty": {
-            "type": "boolean"
-          }
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": true
         }
       },
       "HalRepresentation": {
         "type": "object",
         "properties": {
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -4988,10 +5001,8 @@
       },
       "Links": {
         "type": "object",
-        "properties": {
-          "empty": {
-            "type": "boolean"
-          }
+        "additionalProperties": {
+          "$ref": "#/components/schemas/LinkDto"
         }
       },
       "AssociationResourcePage": {
@@ -5006,10 +5017,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5080,10 +5098,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5188,10 +5213,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5229,11 +5261,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -5287,10 +5326,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5328,10 +5374,17 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5373,10 +5426,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5414,7 +5474,10 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
@@ -5490,10 +5553,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5531,11 +5601,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -5602,10 +5679,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5643,7 +5727,10 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
@@ -5719,10 +5806,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5760,11 +5854,18 @@
             "nullable": true
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -5807,10 +5908,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5847,10 +5955,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5888,10 +6003,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5928,10 +6050,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -5962,10 +6091,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6003,11 +6139,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -6138,11 +6281,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -6214,10 +6364,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6255,7 +6412,10 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
@@ -6447,10 +6607,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6593,10 +6760,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6644,11 +6818,18 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
             "nullable": true
           },
           "attributes": {
@@ -6693,10 +6874,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6737,10 +6925,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -6778,7 +6973,10 @@
             "nullable": false
           },
           "_links": {
-            "$ref": "#/components/schemas/Links",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            },
             "nullable": true
           },
           "_embedded": {
@@ -6970,10 +7168,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7010,10 +7215,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7096,10 +7308,17 @@
             "format": "int32"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7136,10 +7355,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7178,10 +7404,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7307,10 +7540,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7346,10 +7586,17 @@
             "description": "Entity unique identifier"
           },
           "_links": {
-            "$ref": "#/components/schemas/Links"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LinkDto"
+            }
           },
           "_embedded": {
-            "$ref": "#/components/schemas/Embedded"
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "attributes": {
             "type": "object",
@@ -7401,6 +7648,14 @@
           },
           "archivedMatch": {
             "type": "boolean"
+          }
+        }
+      },
+      "LinkDto": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
           }
         }
       }

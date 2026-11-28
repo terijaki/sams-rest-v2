@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  zAssociation,
   zCompetitionDto,
+  zLeagueDto,
   zLeagueHierarchyDto,
   zLeagueMatchDto,
   zLeagueRankingsEntryDto,
   zSportsclubDto,
   zTeamDto,
 } from "./generated/zod.gen";
+
+const teamFixture = {
+  uuid: "team-1",
+  name: "VC Test 1",
+};
 
 describe("patched generated Zod schemas", () => {
   it("accepts a date-only match date and null referees/results", () => {
@@ -78,5 +85,49 @@ describe("patched generated Zod schemas", () => {
     });
     expect(parsed.superCompetitionUuid).toBeNull();
     expect(parsed.latestResultUpdate).toBeNull();
+  });
+
+  it.each([
+    ["TeamDto", zTeamDto],
+    ["LeagueDto", zLeagueDto],
+    ["Association", zAssociation],
+    ["SportsclubDto", zSportsclubDto],
+  ] as const)("accepts null and populated HAL _links/_embedded on %s", (_label, schema) => {
+    expect(
+      schema.parse({
+        ...teamFixture,
+        _links: null,
+        _embedded: null,
+      }),
+    ).toMatchObject({ _links: null, _embedded: null });
+
+    const withHal = schema.parse({
+      ...teamFixture,
+      _links: { self: { href: "https://example.test/self" } },
+      _embedded: { child: { uuid: "nested-1" } },
+    });
+    expect(withHal._links).toEqual({ self: { href: "https://example.test/self" } });
+    expect(withHal._embedded).toEqual({ child: { uuid: "nested-1" } });
+  });
+
+  it("accepts null _links/_embedded and structured match _embedded on LeagueMatchDto", () => {
+    expect(
+      zLeagueMatchDto.parse({
+        uuid: "match-1",
+        _links: null,
+        _embedded: null,
+      }),
+    ).toMatchObject({ _links: null, _embedded: null });
+
+    const withHal = zLeagueMatchDto.parse({
+      uuid: "match-1",
+      _links: { self: { href: "https://example.test/match-1" } },
+      _embedded: {
+        team1: { uuid: "t1", name: "Home", sportsclubUuid: "c1" },
+        team2: { uuid: "t2", name: "Guest", sportsclubUuid: "c2" },
+      },
+    });
+    expect(withHal._links?.self?.href).toBe("https://example.test/match-1");
+    expect(withHal._embedded?.team1?.name).toBe("Home");
   });
 });

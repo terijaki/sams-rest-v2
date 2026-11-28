@@ -108,6 +108,14 @@ export const UPSTREAM_BUGS = [
     // HTTP 403, and event types are outside the club-site baseline surface.
     probed: false,
   },
+  {
+    id: 13,
+    slug: "hal-links-embedded-refs",
+    summary:
+      "Swagger replaced HAL `_links`/`_embedded` maps with Links/Embedded stubs; API still sends maps and null",
+    discovered: "2026-11-28",
+    probed: false,
+  },
 ] as const satisfies readonly UpstreamBug[];
 
 export type UpstreamBugSlug = (typeof UPSTREAM_BUGS)[number]["slug"];

@@ -14,9 +14,90 @@
 export type SchemaObject = {
   properties?: Record<string, unknown>;
   required?: string[];
+  type?: string;
+  additionalProperties?: unknown;
 };
 
 type SchemaPatch = (schema: SchemaObject) => void;
+
+const LINK_DTO_REF = "#/components/schemas/LinkDto";
+
+/** Restored upstream component removed in newer swagger; live HAL still uses this shape. */
+export const linkDtoOpenApiSchema = {
+  type: "object",
+  properties: {
+    href: { type: "string" },
+  },
+} as const;
+
+function halPropertyIsRef(property: unknown, component: "Links" | "Embedded"): boolean {
+  if (typeof property !== "object" || property === null || !("$ref" in property)) return false;
+  const ref = (property as { $ref?: string }).$ref ?? "";
+  return ref === `#/components/schemas/${component}`;
+}
+
+/** Map-shaped `_links` as before the Links `$ref` regression (nullable when upstream marks it). */
+export function halLinksMapProperty(nullable: boolean): Record<string, unknown> {
+  return {
+    type: "object",
+    additionalProperties: { $ref: LINK_DTO_REF },
+    ...(nullable ? { nullable: true } : {}),
+  };
+}
+
+/** Generic HAL `_embedded` map (nullable when upstream marks it). */
+export function halEmbeddedMapProperty(nullable: boolean): Record<string, unknown> {
+  return {
+    type: "object",
+    additionalProperties: { type: "object", additionalProperties: true },
+    ...(nullable ? { nullable: true } : {}),
+  };
+}
+
+/**
+ * Inject `LinkDto` removed from upstream components; required for HAL link maps.
+ * upstream: hal-links-embedded-refs (discovered 2026-11-28).
+ */
+export function openApiInputPatch(spec: unknown): void {
+  if (typeof spec !== "object" || spec === null) return;
+  const components = (spec as { components?: { schemas?: Record<string, unknown> } }).components;
+  if (!components?.schemas) return;
+  if (!components.schemas.LinkDto) {
+    components.schemas.LinkDto = { ...linkDtoOpenApiSchema };
+  }
+}
+
+function patchLinksComponentSchema(schema: SchemaObject): void {
+  delete schema.properties;
+  schema.type = "object";
+  schema.additionalProperties = { $ref: LINK_DTO_REF };
+}
+
+function patchEmbeddedComponentSchema(schema: SchemaObject): void {
+  delete schema.properties;
+  schema.type = "object";
+  schema.additionalProperties = { type: "object", additionalProperties: true };
+}
+
+/**
+ * Replace bare `$ref` to `Links` / `Embedded` on DTO properties with inline HAL maps.
+ * Skips `_embedded` already replaced by named patches (match DTOs, competition DTOs).
+ */
+export function patchHalDtoProperties(schema: SchemaObject): void {
+  if (!schema.properties) return;
+  const links = schema.properties._links;
+  if (halPropertyIsRef(links, "Links")) {
+    schema.properties._links = halLinksMapProperty(
+      (links as { nullable?: boolean }).nullable === true,
+    );
+  }
+  const embedded = schema.properties._embedded;
+  if (halPropertyIsRef(embedded, "Embedded")) {
+    schema.properties._embedded = halEmbeddedMapProperty(
+      (embedded as { nullable?: boolean }).nullable === true,
+    );
+  }
+}
 
 function asSchemaProperty(property: unknown): Record<string, unknown> | null {
   if (typeof property === "object" && property !== null) {
@@ -113,6 +194,10 @@ function patchMatchDayDto(schema: SchemaObject): void {
  * Keep keys identical to upstream component schema names.
  */
 export const schemaPatches: Record<string, SchemaPatch> = {
+  // upstream: hal-links-embedded-refs (discovered 2026-11-28) — swagger replaced HAL maps with
+  // `Links`/`Embedded` components (`{ empty?: boolean }`); API still returns link maps and null.
+  Links: patchLinksComponentSchema,
+  Embedded: patchEmbeddedComponentSchema,
   // Match DTOs — discovered 2026-02-22.
   // upstream: match-date-format — `date` is format date-time in spec but API returns YYYY-MM-DD.
   // upstream: match-ref-results-nullable-ref — bare `$ref + nullable` (invalid OAS 3.0); API returns null.
@@ -315,3 +400,9 @@ export const schemaPatches: Record<string, SchemaPatch> = {
     }
   },
 };
+
+/** Named patches then generic HAL `$ref` expansion (see docs/BUGS.md `hal-links-embedded-refs`). */
+export function applySchemaPatchPipeline(key: string, schema: SchemaObject): void {
+  schemaPatches[key]?.(schema);
+  patchHalDtoProperties(schema);
+}
