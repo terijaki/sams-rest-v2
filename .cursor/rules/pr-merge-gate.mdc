@@ -1,0 +1,34 @@
+---
+description: PR merge gate — Bugbot, independent review, risk tiers, critical-path paths
+alwaysApply: true
+---
+
+# PR merge gate
+
+Full rule: [AGENTS.md](mdc:AGENTS.md) § "PR merge gate".
+
+## Order
+
+1. Implement; CI green.
+2. Comment `bugbot run` once when truly ready (Bugbot only when mentioned; never on an already-reviewed commit; rerun only after a substantial fix).
+3. Collect Bugbot + CI findings; fix in one batch.
+4. Independent Auto-model review of the final commit (agent that did not write the code). Post a short PR report with no personal names and no mention of who reviewed or wrote it: what the PR does (incl. what the diff omits); safety fact (proven by test/script or unproven); blast radius; damage if wrong and who notices; complexity (small/medium/large, split?); door type (two-way = revert/redeploy; one-way = migration/deletion, schema, breaking API, user messages, prod permissions); testing needed; Bugbot findings handled?; verdict (approve | changes needed) + risk tier. Changes needed → one-batch fix, then rerun review on the new final commit.
+5. Merge or hand over by tier.
+
+## Risk tiers
+
+- **Low** — two-way door, small blast radius: Engineering may merge when CI green, review approves, testing done.
+- **High** — one-way door, large blast radius, or high complexity: owner merges.
+- **Critical path** — auth/sign-in, payments/billing, permissions/roles, personal data, or secrets: agent never merges; owner always merges; apply `critical-path` label. On tier disagreement, the higher tier wins.
+
+## Critical-path paths (this repo)
+
+Keep identical to AGENTS.md and `.github/workflows/critical-path-label.yml`:
+
+- `src/create-sams-client.ts`
+- `src/generated/core/auth.gen.ts`
+- `scripts/generate-client.ts`
+- `scripts/check-sams-bugs.ts`
+- `.github/workflows/ci.yml`
+- `.github/workflows/publish.yml`
+- `.github/workflows/weekly.yml`

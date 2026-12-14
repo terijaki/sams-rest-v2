@@ -113,3 +113,29 @@ Do not add application logic (club lists, DynamoDB, logos, match cache, `project
 - Version bump is automated on PRs
 - Publish happens on merge via OIDC — no manual `NPM_TOKEN`
 - Keep README consumer-focused; put maintainer details in `docs/MAINTAINERS.md`
+
+## PR merge gate
+
+Order:
+
+1. **Implement**, CI green.
+2. Comment `bugbot run` **once** when the PR is truly ready (Bugbot runs only when mentioned; never on an already-reviewed commit; rerun only after a substantial fix).
+3. Collect all Bugbot and CI findings and **fix them in one batch**.
+4. **Independent review** of the final commit by a fresh, separate agent on the Auto model that did not write the code. It posts a short report in the PR, with no personal names and no mention of who reviewed or wrote it, covering: what the PR does (including what the diff doesn't spell out); the safety fact (the one fact it is safe because of, marked proven by a test or script, or unproven); blast radius; damage if wrong and who would notice; complexity (small/medium/large, should it have been split); door type (two-way = revert/redeploy undoes it; one-way = data migration or deletion, schema change, breaking API change, messages to users, production permissions); testing needed; whether all Bugbot findings were handled; verdict (approve or changes needed) plus risk tier. Changes needed → fix in one batch and rerun the review on the new final commit.
+5. **Merge or hand over** by tier.
+
+Risk tiers:
+
+- **Low** — two-way door with small blast radius: the Engineering agent may merge once CI is green, the review approves, and needed testing is done.
+- **High** — one-way door, large blast radius, or high complexity: hand to the owner, who merges.
+- **Critical path** — any change to auth and sign-in, payments and billing, permissions and roles, personal data, or secrets: an agent never merges it; the owner always merges; such PRs get the `critical-path` label. If Engineering and reviewer disagree on the tier, the higher one wins.
+
+Critical-path paths in this repo (keep identical in `.cursor/rules/pr-merge-gate.mdc` and `.github/workflows/critical-path-label.yml`):
+
+- `src/create-sams-client.ts` — attaches `X-API-Key` on every request
+- `src/generated/core/auth.gen.ts` — generated auth token helper
+- `scripts/generate-client.ts` — strips `SAMS_API_KEY` from codegen (secret hygiene)
+- `scripts/check-sams-bugs.ts` — requires and uses `SAMS_API_KEY` for live probes
+- `.github/workflows/ci.yml` — injects repository secret `SAMS_API_KEY`
+- `.github/workflows/publish.yml` — `SAMS_API_KEY` plus OIDC npm publish (`id-token: write`)
+- `.github/workflows/weekly.yml` — `SAMS_API_KEY` for scheduled bug probes
