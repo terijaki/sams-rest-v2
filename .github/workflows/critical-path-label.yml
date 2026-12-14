@@ -57,7 +57,9 @@ jobs:
             const matched = [
               ...new Set(
                 files
-                  .map((f) => f.filename)
+                  .flatMap((f) =>
+                    [f.filename, f.previous_filename].filter(Boolean),
+                  )
                   .filter((name) =>
                     CRITICAL_PATH_GLOBS.some((g) => matchesGlob(name, g)),
                   ),
@@ -94,13 +96,18 @@ jobs:
                 });
               } catch (err) {
                 if (err.status !== 404) throw err;
-                await github.rest.issues.createLabel({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  name: labelName,
-                  color: labelColor,
-                  description: labelDescription,
-                });
+                try {
+                  await github.rest.issues.createLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    name: labelName,
+                    color: labelColor,
+                    description: labelDescription,
+                  });
+                } catch (createErr) {
+                  // Concurrent create: label already exists — still apply it.
+                  if (createErr.status !== 422) throw createErr;
+                }
               }
 
               await github.rest.issues.addLabels({
