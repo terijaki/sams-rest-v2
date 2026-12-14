@@ -2,7 +2,7 @@ name: Critical path label
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
@@ -12,6 +12,8 @@ permissions:
 jobs:
   label:
     name: "Label: critical-path"
+    # Title/body edits emit `edited`; only rerun when the base branch changed.
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     steps:
       - name: Label PR when critical-path files change
