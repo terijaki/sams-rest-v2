@@ -136,6 +136,8 @@ Critical-path paths in this repo (keep identical in `.cursor/rules/pr-merge-gate
 - `src/generated/core/auth.gen.ts` — generated auth token helper
 - `scripts/generate-client.ts` — strips `SAMS_API_KEY` from codegen (secret hygiene)
 - `scripts/check-sams-bugs.ts` — requires and uses `SAMS_API_KEY` for live probes
+- `src/upstream/bug-probes.ts` — attaches `X-API-Key` on live upstream probes
+- `src/live/**` — live tests that read `SAMS_API_KEY` and pass it into the client
 - `.github/workflows/ci.yml` — injects repository secret `SAMS_API_KEY`
 - `.github/workflows/publish.yml` — `SAMS_API_KEY` plus OIDC npm publish (`id-token: write`)
 - `.github/workflows/weekly.yml` — `SAMS_API_KEY` for scheduled bug probes
