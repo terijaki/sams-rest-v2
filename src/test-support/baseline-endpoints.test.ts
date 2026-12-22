@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { listSamsApiGraphOperations } from "./api-graph";
 import { BASELINE_SAMS_OPERATIONS } from "./baseline-endpoints";
 

@@ -7,3 +7,8 @@ ignorePatterns = ["src/generated/**"]
 
 [lint]
 ignorePatterns = ["src/generated/**"]
+
+[test]
+# Keep live API suites out of default `bun test` / unit CI.
+# Live scripts override with `--path-ignore-patterns=` (CLI replaces bunfig entirely).
+pathIgnorePatterns = ["**/*.live.test.ts"]

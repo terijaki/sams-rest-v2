@@ -11,14 +11,14 @@ A **generated npm package** (`sams-rest-v2`) providing a TypeScript fetch SDK, t
 
 ## Toolchain rules
 
-Use **Bun 1.5** (`packageManager: bun@1.5.0`) as the package manager and native lint/format/typecheck entry point. Unit tests stay on plain **Vitest** for Phase 1 (do not migrate to `bun test` yet).
+Use **Bun 1.5** (`packageManager: bun@1.5.0`) as the package manager and native lint/format/typecheck/test entry point. Unit and live suites use **`bun test`** (Phase 2 — Vitest/Vite removed).
 
-| Do                                                  | Don't                                                |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| `bun lint`, `bun fmt --check`, `bun check`          | Calling the removed vite-plus toolchain              |
-| `bun run test`, `bun run build`, `bun run generate` | Direct `bun test` for this package's suite (Phase 2) |
-| `bun install --frozen-lockfile`                     | Lowering or bypassing `minimumReleaseAge`            |
-| `npm publish` in `publish.yml` only                 | `bun publish` (no OIDC/provenance support)           |
+| Do                                           | Don't                                             |
+| -------------------------------------------- | ------------------------------------------------- |
+| `bun lint`, `bun fmt --check`, `bun check`   | Calling the removed vite-plus / Vitest toolchain  |
+| `bun test` / `bun run test`, `bun run build` | Re-adding `vitest` / plain `vite` as test runners |
+| `bun install --frozen-lockfile`              | Lowering or bypassing `minimumReleaseAge`         |
+| `npm publish` in `publish.yml` only          | `bun publish` (no OIDC/provenance support)        |
 
 `package.json` scripts for `lint` / `fmt` / `check` call the Bun builtins with `--no-script` so `bun lint`, `bun fmt`, and `bun check` stay usable as both scripts and native commands.
 
@@ -53,11 +53,11 @@ Valid key: length **36**, prefix **`3fe`**. Length 49 or prefix `htt` means stal
 | `src/upstream/bugs.ts`              | Upstream defect registry (slug + id)                       |
 | `src/upstream/bug-probes.ts`        | Live upstream bug probes                                   |
 | `src/test-support/live-fixtures.ts` | Stable UUIDs for live probes/smoke                         |
-| `bunfig.toml`                       | Install floor + `bun lint` / `bun fmt` ignore patterns     |
+| `bunfig.toml`                       | Install floor + lint/fmt ignore + `[test]` live exclude    |
 | `scripts/check-sams-bugs.ts`        | CLI wrapper for `bun run bugs`                             |
+| `scripts/write-ci-test-summary.ts`  | GitHub Actions summary from Bun JUnit XML                  |
 | `docs/BUGS.md`                      | Documented upstream API defects                            |
 | `.cursor/environment.json`          | Cloud Agent bootstrap (Bun 1.5.0, then `bun install`)      |
-| `vitest.config.ts`                  | Vitest config (unit + live suites)                         |
 
 ## Verification checklist
 

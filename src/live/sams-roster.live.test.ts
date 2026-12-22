@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 import { createSamsClient } from "../create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import {
@@ -28,23 +28,31 @@ describe("SAMS team roster (live fixture)", () => {
     });
   });
 
-  it("getTeamRosterByTeamUuid returns a roster document", async () => {
-    const { data: roster } = await sams.getTeamRosterByTeamUuid({
-      path: { uuid: LIVE_FIXTURES.teamUuid },
-    });
-    expect(roster).toBeDefined();
-    assertTeamRosterStructure(roster!);
-    assertTeamRosterHasMembers(roster!);
-  }, 30_000);
+  it(
+    "getTeamRosterByTeamUuid returns a roster document",
+    async () => {
+      const { data: roster } = await sams.getTeamRosterByTeamUuid({
+        path: { uuid: LIVE_FIXTURES.teamUuid },
+      });
+      expect(roster).toBeDefined();
+      assertTeamRosterStructure(roster!);
+      assertTeamRosterHasMembers(roster!);
+    },
+    { timeout: 30_000 },
+  );
 
-  it("getTeamRosterByTeamUuid players have uuid and name", async () => {
-    const { data: roster } = await sams.getTeamRosterByTeamUuid({
-      path: { uuid: LIVE_FIXTURES.teamUuid },
-    });
-    const players = roster?.players ?? [];
-    expect(players.length).toBeGreaterThan(0);
-    expect(players.every((player) => player.uuid && player.name?.trim())).toBe(
-      true,
-    );
-  }, 30_000);
+  it(
+    "getTeamRosterByTeamUuid players have uuid and name",
+    async () => {
+      const { data: roster } = await sams.getTeamRosterByTeamUuid({
+        path: { uuid: LIVE_FIXTURES.teamUuid },
+      });
+      const players = roster?.players ?? [];
+      expect(players.length).toBeGreaterThan(0);
+      expect(
+        players.every((player) => player.uuid && player.name?.trim()),
+      ).toBe(true);
+    },
+    { timeout: 30_000 },
+  );
 });

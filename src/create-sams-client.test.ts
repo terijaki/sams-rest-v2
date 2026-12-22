@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createSamsClient } from "./create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "./constants";
 
@@ -45,7 +45,7 @@ describe("createSamsClient", () => {
         "X-API-Key": "should-not-win",
         "X-Extra": "1",
       },
-      fetch: fetchMock as typeof fetch,
+      fetch: fetchMock as unknown as typeof fetch,
     });
 
     const result = await sams.getAllSeasons();
@@ -62,7 +62,7 @@ describe("createSamsClient", () => {
     const sams = createSamsClient({
       baseUrl: "https://example.test/api/v2",
       apiKey: "test-fixture-key",
-      fetch: fetchMock as typeof fetch,
+      fetch: fetchMock as unknown as typeof fetch,
     });
 
     const { data } = await sams.getTeamByUuid({ path: { uuid: "team-1" } });

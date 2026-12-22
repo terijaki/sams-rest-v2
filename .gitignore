@@ -8,5 +8,5 @@ node_modules/
 **/test-results/
 dist/
 coverage/
-vitest-*.json
+junit-*.xml
 *.tgz

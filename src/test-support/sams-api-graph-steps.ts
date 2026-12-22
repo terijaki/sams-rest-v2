@@ -14,7 +14,7 @@ import {
 } from "./sams-api-graph-context";
 
 export type SamsApiGraphStep = {
-  /** Vitest case title — usually the primary SDK operation name. */
+  /** Test case title — usually the primary SDK operation name. */
   name: string;
   /** SDK operations invoked by this step (including fallbacks). */
   operations: string[];

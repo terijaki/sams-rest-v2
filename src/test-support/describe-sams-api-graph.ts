@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, it } from "bun:test";
 import type { SamsClient } from "../create-sams-client";
 import { createSamsApiGraphContext } from "./sams-api-graph-context";
 import { SAMS_API_GRAPH_STEPS } from "./sams-api-graph-steps";
@@ -13,7 +13,7 @@ export type DescribeSamsApiGraphOptions = {
 };
 
 /**
- * Registers one Vitest case per SAMS GET endpoint in dependency order.
+ * Registers one `bun:test` case per SAMS GET endpoint in dependency order.
  * Shared context (discovered UUIDs) flows from earlier cases to later ones.
  */
 export function describeSamsApiGraphSuite(
@@ -43,7 +43,7 @@ export function describeSamsApiGraphSuite(
         async () => {
           await step.run(sams, ctx);
         },
-        timeout,
+        { timeout },
       );
     }
   });

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 import { createSamsClient } from "../create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import { createForbiddenTeamHandler } from "./handlers";
@@ -7,16 +7,16 @@ import { server } from "./server";
 import { describeSamsApiGraphSuite } from "../test-support/api-graph";
 
 describe("createSamsClient against MSW", () => {
-  beforeAll(() => {
-    server.listen({ onUnhandledFrame: "error" });
+  beforeAll(async () => {
+    await server.enable();
   });
 
   afterEach(() => {
     server.resetHandlers();
   });
 
-  afterAll(() => {
-    server.close();
+  afterAll(async () => {
+    await server.disable();
   });
 
   describeSamsApiGraphSuite({

@@ -1,52 +1,40 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   extractGraphEndpointResults,
   extractLiveSmokeResults,
   formatLiveCiSummaryMarkdown,
   formatUnitCiSummaryMarkdown,
-  type VitestReport,
+  parseJUnitXml,
+  type JUnitReport,
 } from "./ci-test-summary";
 
-const sampleReport: VitestReport = {
-  numTotalTests: 4,
-  numPassedTests: 4,
-  numFailedTests: 0,
-  testResults: [
-    {
-      name: "src/msw/sams-client.msw.test.ts",
-      assertionResults: [
-        {
-          ancestorTitles: ["createSamsClient against MSW", "SAMS API graph"],
-          title: "getAllSeasons",
-          status: "passed",
-        },
-        {
-          ancestorTitles: ["createSamsClient against MSW", "SAMS API graph"],
-          title: "getTeamRosterByTeamUuid",
-          status: "passed",
-        },
-        {
-          ancestorTitles: ["createSamsClient against MSW"],
-          title:
-            "getTeamByUuid returns error instead of throwing when throwOnError is false",
-          status: "passed",
-        },
-      ],
-    },
-    {
-      name: "src/live/sams-smoke.live.test.ts",
-      assertionResults: [
-        {
-          ancestorTitles: ["SAMS smoke (live)"],
-          title: "getAllSeasons is public",
-          status: "passed",
-        },
-      ],
-    },
-  ],
-};
+const sampleXml = `<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="4" assertions="4" failures="0" skipped="0" time="0.01">
+  <testsuite name="sample.test.ts" tests="4" assertions="4" failures="0" skipped="0" time="0.01">
+    <testcase name="createSamsClient against MSW &gt; SAMS API graph &gt; getAllSeasons" classname="sample.test.ts" time="0.001" assertions="1" />
+    <testcase name="createSamsClient against MSW &gt; SAMS API graph &gt; getTeamRosterByTeamUuid" classname="sample.test.ts" time="0.001" assertions="1" />
+    <testcase name="createSamsClient against MSW &gt; getTeamByUuid returns error instead of throwing when throwOnError is false" classname="sample.test.ts" time="0.001" assertions="1" />
+    <testcase name="SAMS smoke (live) &gt; getAllSeasons is public" classname="sample.test.ts" time="0.001" assertions="1" />
+  </testsuite>
+</testsuites>
+`;
+
+const sampleReport: JUnitReport = parseJUnitXml(sampleXml);
 
 describe("ci-test-summary", () => {
+  it("parses Bun flat JUnit XML into counts and testcases", () => {
+    expect(sampleReport.tests).toBe(4);
+    expect(sampleReport.passed).toBe(4);
+    expect(sampleReport.failures).toBe(0);
+    expect(sampleReport.skipped).toBe(0);
+    expect(sampleReport.testcases).toHaveLength(4);
+    expect(sampleReport.testcases[0]).toMatchObject({
+      title: "getAllSeasons",
+      status: "passed",
+      ancestors: ["createSamsClient against MSW", "SAMS API graph"],
+    });
+  });
+
   it("extracts graph endpoint cases by suite title", () => {
     expect(extractGraphEndpointResults(sampleReport)).toEqual([
       { name: "getAllSeasons", status: "passed", suite: "SAMS API graph" },
@@ -82,5 +70,26 @@ describe("ci-test-summary", () => {
     expect(markdown).toContain("## Live API test summary");
     expect(markdown).toContain("### SAMS API graph — production");
     expect(markdown).toContain("### Smoke & fixture checks");
+  });
+
+  it("marks failed and skipped cases from JUnit body elements", () => {
+    const report = parseJUnitXml(`<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="2" failures="1" skipped="1" time="0.01">
+  <testsuite name="x.test.ts" tests="2" failures="1" skipped="1" time="0.01">
+    <testcase name="suite &gt; boom" classname="x.test.ts" time="0.001" assertions="1">
+      <failure message="expected 1 to be 2">stack</failure>
+    </testcase>
+    <testcase name="suite &gt; later" classname="x.test.ts" time="0.001" assertions="0">
+      <skipped />
+    </testcase>
+  </testsuite>
+</testsuites>`);
+    expect(report.passed).toBe(0);
+    expect(report.failures).toBe(1);
+    expect(report.skipped).toBe(1);
+    expect(report.testcases.map((c) => c.status)).toEqual([
+      "failed",
+      "skipped",
+    ]);
   });
 });

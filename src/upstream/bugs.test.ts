@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUGS } from "./bugs";
 import { PROBED_BUG_SLUGS } from "./bug-probes";
 
