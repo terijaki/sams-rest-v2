@@ -38,7 +38,7 @@ jobs:
       - name: Detect semantic drift in source.json
         id: diff
         run: |
-          bun run swagger:drift -- \
+          bun run swagger:drift \
             /tmp/committed-source.json \
             src/generated/source.json
 
