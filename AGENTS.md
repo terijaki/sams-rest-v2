@@ -11,7 +11,7 @@ A **generated npm package** (`sams-rest-v2`) providing a TypeScript fetch SDK, t
 
 ## Toolchain rules
 
-Use **Bun 1.5** (`packageManager: bun@1.5.0`) as the package manager and native lint/format/typecheck/test entry point. Unit and live suites use **`bun test`** (Phase 2 — Vitest/Vite removed).
+Use **Bun 1.5** (pin in `.bun-version`; keep `packageManager: bun@…` in sync) as the package manager and native lint/format/typecheck/test entry point. Unit and live suites use **`bun test`** (Phase 2 — Vitest/Vite removed).
 
 | Do                                           | Don't                                             |
 | -------------------------------------------- | ------------------------------------------------- |
@@ -57,7 +57,8 @@ Valid key: length **36**, prefix **`3fe`**. Length 49 or prefix `htt` means stal
 | `scripts/check-sams-bugs.ts`        | CLI wrapper for `bun run bugs`                             |
 | `scripts/write-ci-test-summary.ts`  | GitHub Actions summary from Bun JUnit XML                  |
 | `docs/BUGS.md`                      | Documented upstream API defects                            |
-| `.cursor/environment.json`          | Cloud Agent bootstrap (Bun 1.5.0, then `bun install`)      |
+| `.bun-version`                      | Bun pin (single source of truth for CI / Cloud Agent)      |
+| `.cursor/environment.json`          | Cloud Agent bootstrap (reads `.bun-version`, then install) |
 
 ## Verification checklist
 
@@ -65,8 +66,7 @@ When asked to verify the package or an issue:
 
 ```bash
 bun install --frozen-lockfile
-bun lint && bun fmt --check && bun check
-bun run test && bun run build
+bun run verify # lint + fmt --check + check + test + build
 bun audit --production
 bun run generate # public swagger only
 bun run bugs # needs SAMS_API_KEY
