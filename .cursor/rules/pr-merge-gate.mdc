@@ -27,10 +27,6 @@ Keep identical to AGENTS.md and `.github/workflows/critical-path-label.yml`:
 
 - `src/create-sams-client.ts`
 - `src/generated/core/auth.gen.ts`
-- `scripts/generate-client.ts`
-- `scripts/check-sams-bugs.ts`
-- `src/upstream/bug-probes.ts`
-- `src/live/**`
 - `.github/workflows/ci.yml`
 - `.github/workflows/publish.yml`
 - `.github/workflows/weekly.yml`
