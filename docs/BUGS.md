@@ -1,8 +1,10 @@
 # SAMS API — Known Bugs & Quirks
 
-Tested against `https://www.volleyball-baden.de/api/v2` on **2026-02-22**.  
+Tested against `https://www.volleyball-baden.de/api/v2` on **2026-12-22**.  
 All findings are verified against the remote Swagger spec at `https://www.volleyball-baden.de/api/v2/swagger.json`.  
 All issues are upstream API defects, unless noted otherwise.
+
+Resolved bugs stay in the index with severity **Fixed** and a `resolved` date in `src/upstream/bugs.ts` (they are not live-probed).
 
 ---
 
@@ -10,7 +12,7 @@ All issues are upstream API defects, unless noted otherwise.
 
 | #   | Slug                                   | Endpoint                                                              | Severity | Summary                                                                                                                         |
 | --- | -------------------------------------- | --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `sbvv-missing-from-associations`       | `GET /associations`                                                   | High     | SBVV (`2b7571b5-…`) absent from paginated list despite existing as a direct resource                                            |
+| 1   | `sbvv-missing-from-associations`       | `GET /associations`                                                   | Fixed    | SBVV (`2b7571b5-…`) was absent from the paginated list; fixed upstream 2026-12-22 (211 associations, SBVV top-level)            |
 | 2   | `team-logo-screen-null`                | `GET /teams/{uuid}`                                                   | Medium   | `logoImageForScreenOutputLink` always `null` despite being documented as a `url`-format field                                   |
 | 3   | `rankings-score-including-losses-null` | `GET /leagues/{uuid}/rankings`                                        | Low      | `scoreIncludingLosses` always `null`                                                                                            |
 | 4   | `accept-json-406`                      | Any endpoint                                                          | Low      | `Accept: application/json` returns HTTP 406 — only `application/hal+json` is served                                             |
@@ -22,7 +24,7 @@ All issues are upstream API defects, unless noted otherwise.
 | 10  | `embedded-sub-competitions-array`      | `GET /super-competitions`                                             | Medium   | `_embedded.sub_competitions` is a JSON array but spec models `_embedded` values as objects (record), breaking strict validators |
 | 11  | `matchday-date-format`                 | `GET /leagues/{uuid}/match-days`, `GET /match-days`                   | Low      | `matchdate` declared as `format: date-time` but API returns a date-only string (`YYYY-MM-DD`)                                   |
 | 12  | `event-types-array-response`           | `GET /event-types`                                                    | Medium   | Returns a JSON array of event types but spec declares a single `EventType` object                                               |
-| 13  | `hal-links-embedded-refs`              | Most HAL resources                                                    | High     | `_links` / `_embedded` became `$ref` to stub `Links`/`Embedded` types; API still returns link maps and `null`                   |
+| 13  | `hal-links-embedded-refs`              | Most HAL resources                                                    | High     | `Links`/`Embedded` remain `{ empty?: boolean }` stubs (`LinkDto` is back); API still returns link maps and `null`               |
 
 Slug is the stable code identifier (`src/upstream/bugs.ts`). Numeric `#` is kept for weekly report history.
 
@@ -32,11 +34,11 @@ Slug is the stable code identifier (`src/upstream/bugs.ts`). Numeric `#` is kept
 
 ### Bug 1 — SBVV missing from `GET /associations` list
 
+**Status: Fixed upstream as of 2026-12-22** (`resolved` in `src/upstream/bugs.ts`).  
 **Endpoint:** `GET /associations`  
 **Spec:** No filter parameter is documented that would exclude any association. The `association` query param filters _by parent_, not _against_ a result — `GET /associations` is documented as returning all accessible associations.  
-**Actual:** 210 associations across 3 pages. SBVV (`Südbadischer Volleyball-Verband`, UUID `2b7571b5-f985-c552-ea1c-f819ed3811c1`) is absent from all pages. Its sub-associations (`SBVV Bezirk West`, `SBVV Bezirk Schwarzwald-Bodensee`) appear, but the parent does not.  
-**Confirmed:** `GET /associations/2b7571b5-f985-c552-ea1c-f819ed3811c1` returns the resource successfully — it exists but is not enumerated.  
-**Workaround:** Always access SBVV directly by UUID.
+**Previous behaviour:** 210 associations across 3 pages. SBVV (`Südbadischer Volleyball-Verband`, UUID `2b7571b5-f985-c552-ea1c-f819ed3811c1`) was absent from all pages while its sub-associations appeared. Direct `GET /associations/2b7571b5-…` still returned the resource.  
+**Verified 2026-12-22:** 211 associations; SBVV is present as a top-level list entry; no missing parent UUIDs observed. No SDK workaround was required.
 
 ---
 
@@ -236,7 +238,9 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ### Bug 13 — HAL `_links` / `_embedded` collapsed to stub component refs
 
 **Discovered:** 2026-11-28 (swagger regeneration / PR #36 review)  
-**Spec (regression):** DTO `_links` and `_embedded` are bare `$ref`s to `Links` and `Embedded` (`{ empty?: boolean }`); `LinkDto` was removed from components.  
+**Re-checked:** 2026-12-22  
+**Spec:** `Links` and `Embedded` components are still `{ empty?: boolean }` stubs. `LinkDto` (`{ href: string }`) is back in upstream components and matches what this package previously re-injected. Most DTO `_links` / `_embedded` properties are again inline HAL maps; only a few schemas (e.g. `HalRepresentation`, `MatchTeamStatisticsDto`) still `$ref` the stub `Links`/`Embedded` components.  
 **Actual:** Responses still use HAL link maps (`{ self: { href: "…" } }`) and often send `null` for unset HAL sections — unchanged API behaviour.  
-**Impact:** Generated Zod uses `zLinks.optional()` / `zEmbedded.optional()`, so `null` fails validation and SDK `responseValidator` throws on live payloads.  
-**Workaround:** Re-inject `LinkDto`, rewrite `Links`/`Embedded` components to map shapes, and expand DTO `$ref`s to nullable HAL maps in `src/codegen/schema-patches.ts` before regenerating.
+**Impact:** Generated Zod that trusts the stub `Links`/`Embedded` shapes (or treats `_links`/`_embedded` as optional-only) rejects live payloads when those fields are `null` or real link maps.  
+**Workaround:** Keep rewriting `Links`/`Embedded` to map shapes and expand remaining DTO `$ref`s to nullable HAL maps in `src/codegen/schema-patches.ts` before regenerating. Do **not** re-inject `LinkDto` — upstream already provides an equivalent schema.  
+**Live probe:** `hal-links-embedded-refs` (`bun run bugs`) — fails open while `Links` remains the `{ empty?: boolean }` stub.

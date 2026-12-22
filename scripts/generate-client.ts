@@ -9,10 +9,7 @@
 
 import { createClient } from "@hey-api/openapi-ts";
 import { SAMS_SWAGGER_URL } from "../src/constants";
-import {
-  applySchemaPatchPipeline,
-  openApiInputPatch,
-} from "../src/codegen/schema-patches";
+import { applySchemaPatchPipeline } from "../src/codegen/schema-patches";
 import { operationPatches } from "../src/codegen/operation-patches";
 
 if (process.env.SAMS_API_KEY) {
@@ -50,7 +47,6 @@ await createClient({
   parser: {
     // Local patch helpers use structural subsets of hey-api's schema/operation unions.
     patch: {
-      input: openApiInputPatch,
       schemas: applySchemaPatchPipeline,
       operations: operationPatches,
     } as never,
