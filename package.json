@@ -49,6 +49,7 @@
     "build": "bun ./scripts/build.ts",
     "test": "bun test",
     "test:unit": "bun test",
+    "verify": "bun lint && bun fmt --check && bun check && bun run test && bun run build",
     "generate": "env -u SAMS_API_KEY bun ./scripts/generate-client.ts",
     "test:api": "SAMS_LIVE=1 bun test --path-ignore-patterns= src/live",
     "bugs": "bun ./scripts/check-sams-bugs.ts",

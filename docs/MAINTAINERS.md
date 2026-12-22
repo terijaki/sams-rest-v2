@@ -4,7 +4,7 @@ Development workflow for `sams-rest-v2`. For package usage, see [README.md](../R
 
 ## Prerequisites
 
-- Bun **1.5.0** (see `packageManager` in `package.json`)
+- Bun (pin in `.bun-version`; keep `packageManager` in `package.json` in sync)
 - Node.js **22.18+** (needed for `npm publish` OIDC in CI)
 
 Install dependencies:
@@ -13,15 +13,16 @@ Install dependencies:
 bun install
 ```
 
-Cloud Agents bootstrap via `.cursor/environment.json`. The install script installs Bun 1.5.0 and runs `bun install --frozen-lockfile`. Local Cursor does not run this file.
+Cloud Agents bootstrap via `.cursor/environment.json`. The install script reads `.bun-version` and runs `bun install --frozen-lockfile`. Local Cursor does not run this file.
 
 ## Day-to-day commands
 
 | Command                       | Purpose                                                                               |
 | ----------------------------- | ------------------------------------------------------------------------------------- |
-| `bun lint`                    | Lint (native Bun 1.5; ignores `src/generated/**`)                                     |
+| `bun lint`                    | Lint (native Bun; ignores `src/generated/**`)                                         |
 | `bun fmt` / `bun fmt --check` | Format / check formatting                                                             |
-| `bun check`                   | Type-check (native Bun 1.5)                                                           |
+| `bun check`                   | Type-check (native Bun)                                                               |
+| `bun run verify`              | Lint + format check + typecheck + unit tests + build                                  |
 | `bun run test` / `bun test`   | Unit tests + MSW contract suite via `bun test` (no live API, no key)                  |
 | `bun run test:api`            | Live SDK graph test through production SAMS (needs key)                               |
 | `bun run build`               | Dual ESM/CJS library build to `dist/` (`bun build --library` + CJS)                   |
