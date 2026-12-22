@@ -20,23 +20,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
+
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - name: Snapshot committed source.json
         run: git show HEAD:src/generated/source.json > /tmp/committed-source.json
 
       - name: Regenerate from live spec (no API key)
-        run: vp run generate
+        run: bun run generate
         env:
           SAMS_API_KEY: ""
 
       - name: Detect semantic drift in source.json
         id: diff
         run: |
-          vp run swagger:drift -- \
+          bun run swagger:drift \
             /tmp/committed-source.json \
             src/generated/source.json
 
@@ -66,13 +68,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
 
       - name: Install dependencies
-        run: vp install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Restore regenerated client
         uses: actions/download-artifact@v8
@@ -125,19 +126,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
 
-      # Do not redirect `vp run bugs` stdout. Vite+ prints a command banner
-      # (`$ bun ./scripts/check-sams-bugs.ts`) that is not valid JSON.
+      - name: Install
+        run: bun install --frozen-lockfile
+
       # The script writes job outputs to $GITHUB_OUTPUT and the step summary.
+      # Stdout is the JSON report; do not redirect it into a parse target in CI.
       - name: Run bug checks
         id: bugs
         env:
           SAMS_API_KEY: ${{ secrets.SAMS_API_KEY }}
-        run: vp run bugs
+        run: bun run bugs
 
   regenerate:
     name: "Health: regenerate"
@@ -148,31 +150,36 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
+
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - name: Regenerate client from live spec (no API key)
         id: regen
-        run: vp run generate
+        run: bun run generate
         env:
           SAMS_API_KEY: ""
 
-      - name: Check
+      - name: Lint / format / typecheck
         id: check
         continue-on-error: true
-        run: vp check
+        run: |
+          bun lint
+          bun fmt --check
+          bun check
 
       - name: Test
         id: test
         continue-on-error: true
-        run: vp test
+        run: bun run test
 
-      - name: Pack
+      - name: Build
         id: pack
         continue-on-error: true
-        run: vp pack
+        run: bun run build
 
       - name: Set result outputs
         id: result
@@ -202,10 +209,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
+
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - name: Ensure health check labels
         env:
@@ -237,7 +246,7 @@ jobs:
           REGENERATE_RESULT: ${{ needs.regenerate.result }}
           PR_DRIFT_RESULT: ${{ needs.pr-drift.result }}
           DRIFT_PR_URL: ${{ needs.pr-drift.outputs.pr_url }}
-        run: vp run notify
+        run: bun run notify
 
       - name: Close health tracker when all clear
         if: |
@@ -250,4 +259,4 @@ jobs:
           (needs.pr-drift.result == 'success' || needs.pr-drift.result == 'skipped')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: vp run notify:close
+        run: bun run notify:close

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   applySchemaPatchPipeline,
   halEmbeddedMapProperty,
@@ -81,7 +81,10 @@ describe("schemaPatches", () => {
 
     expect(schema.properties.uuid.nullable).toBe(false);
     expect(schema.properties.rank.nullable).toBe(false);
-    expect(schema.properties.ballRatio.oneOf).toEqual([{ type: "number" }, { type: "string" }]);
+    expect(schema.properties.ballRatio.oneOf).toEqual([
+      { type: "number" },
+      { type: "string" },
+    ]);
     expect(schema.properties.setRatio.nullable).toBe(true);
     expect(schema.properties.points.nullable).toBe(true);
   });
@@ -138,9 +141,13 @@ describe("schemaPatches", () => {
       type: "object",
       additionalProperties: true,
     });
-    expect(competitionSchema.properties.superCompetitionUuid.nullable).toBe(true);
+    expect(competitionSchema.properties.superCompetitionUuid.nullable).toBe(
+      true,
+    );
     expect(competitionSchema.properties.latestResultUpdate.nullable).toBe(true);
-    expect(competitionSchema.properties.latestStructuralUpdate.nullable).toBe(true);
+    expect(competitionSchema.properties.latestStructuralUpdate.nullable).toBe(
+      true,
+    );
 
     const superSchema: PatchableSchema = {
       properties: {
@@ -237,7 +244,9 @@ describe("schemaPatches", () => {
     };
     patchHalDtoProperties(teamSchema);
     expect(teamSchema.properties._links).toEqual(halLinksMapProperty(true));
-    expect(teamSchema.properties._embedded).toEqual(halEmbeddedMapProperty(true));
+    expect(teamSchema.properties._embedded).toEqual(
+      halEmbeddedMapProperty(true),
+    );
 
     const pipelineSchema: PatchableSchema = {
       properties: {

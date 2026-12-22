@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { buildHealthNotifyIssue, type HealthNotifyInput } from "./sams-health-notify";
+import { describe, expect, it } from "vitest";
+import {
+  buildHealthNotifyIssue,
+  type HealthNotifyInput,
+} from "./sams-health-notify";
 
 const baseInput: HealthNotifyInput = {
   runUrl: "https://github.com/terijaki/sams-rest-v2/actions/runs/33943493787",
@@ -28,7 +31,9 @@ describe("buildHealthNotifyIssue", () => {
     expect(issue.title).toContain("❌ bug check failed");
     expect(issue.body).toContain("Health: bug probes");
     expect(issue.body).toContain("SAMS_API_KEY: ***");
-    expect(issue.body).not.toContain("Confirm that `SAMS_API_KEY` is set as a repository secret");
+    expect(issue.body).not.toContain(
+      "Confirm that `SAMS_API_KEY` is set as a repository secret",
+    );
     expect(issue.body).not.toContain("⚠️ Still present");
     expect(issue.body).not.toContain("| # | Slug | Bug | Status |");
   });

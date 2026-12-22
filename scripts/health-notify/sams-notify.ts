@@ -11,7 +11,9 @@ const repository = process.env.GITHUB_REPOSITORY;
 const runId = process.env.GITHUB_RUN_ID;
 
 if (!token || !repository || !runId) {
-  console.error("Missing required env vars: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID");
+  console.error(
+    "Missing required env vars: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID",
+  );
   process.exit(1);
 }
 

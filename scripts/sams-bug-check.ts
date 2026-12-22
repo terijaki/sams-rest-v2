@@ -19,7 +19,9 @@ const STATUS_LABEL: Record<BugProbeStatus, string> = {
 
 /** Step outputs written to $GITHUB_OUTPUT in CI. */
 export function formatBugCheckGithubOutput(run: BugProbeRun): string {
-  const fixedIds = run.bugs.filter((bug) => bug.status === "fixed").map((bug) => String(bug.id));
+  const fixedIds = run.bugs
+    .filter((bug) => bug.status === "fixed")
+    .map((bug) => String(bug.id));
   const failedIds = run.bugs
     .filter((bug) => bug.status === "check_failed")
     .map((bug) => String(bug.id));

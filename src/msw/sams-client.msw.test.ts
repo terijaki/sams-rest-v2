@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createSamsClient } from "../create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import { createForbiddenTeamHandler } from "./handlers";
@@ -40,7 +40,7 @@ describe("createSamsClient against MSW", () => {
 
     const result = await sams.getTeamByUuid({ path: { uuid: ids.teamGuest } });
     expect(result.data).toBeUndefined();
-    expect(result.error).toBeDefined();
+    expect("error" in result ? result.error : undefined).toBeDefined();
     expect(result.response?.status).toBe(403);
   });
 });

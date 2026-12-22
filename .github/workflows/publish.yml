@@ -18,24 +18,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
 
-      - name: Check
-        run: vp check
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun lint
+
+      - name: Format
+        run: bun fmt --check
+
+      - name: Typecheck
+        run: bun check
 
       - name: Test
-        run: vp test
+        run: bun run test
 
-      - name: Pack
-        run: vp pack
+      - name: Build
+        run: bun run build
 
       - name: Live API tests
         env:
           SAMS_API_KEY: ${{ secrets.SAMS_API_KEY }}
-        run: vp run test:api
+        run: bun run test:api
 
   publish:
     name: "Release: publish"
@@ -47,10 +55,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
+
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - uses: actions/setup-node@v7
         with:

@@ -39,12 +39,16 @@ function statusIcon(status: string): string {
 }
 
 /** Endpoint cases registered by describeSamsApiGraphSuite (title = SDK operation name). */
-export function extractGraphEndpointResults(report: VitestReport): EndpointResult[] {
+export function extractGraphEndpointResults(
+  report: VitestReport,
+): EndpointResult[] {
   const results: EndpointResult[] = [];
 
   for (const file of report.testResults) {
     for (const assertion of file.assertionResults) {
-      const graphSuite = assertion.ancestorTitles.find((title) => GRAPH_SUITE_PATTERN.test(title));
+      const graphSuite = assertion.ancestorTitles.find((title) =>
+        GRAPH_SUITE_PATTERN.test(title),
+      );
       if (!graphSuite) continue;
       if (!assertion.title.startsWith("get")) continue;
 
@@ -60,7 +64,9 @@ export function extractGraphEndpointResults(report: VitestReport): EndpointResul
 }
 
 /** Live smoke / fixture cases whose titles start with a GET operation name. */
-export function extractLiveSmokeResults(report: VitestReport): EndpointResult[] {
+export function extractLiveSmokeResults(
+  report: VitestReport,
+): EndpointResult[] {
   const results: EndpointResult[] = [];
 
   for (const file of report.testResults) {
@@ -89,7 +95,9 @@ function formatEndpointTable(endpoints: EndpointResult[]): string {
 
   const lines = ["| Endpoint | Status |", "| --- | --- |"];
   for (const endpoint of endpoints) {
-    lines.push(`| \`${endpoint.name}\` | ${statusIcon(endpoint.status)} ${endpoint.status} |`);
+    lines.push(
+      `| \`${endpoint.name}\` | ${statusIcon(endpoint.status)} ${endpoint.status} |`,
+    );
   }
   return `${lines.join("\n")}\n`;
 }
@@ -98,7 +106,9 @@ export function formatUnitCiSummaryMarkdown(report: VitestReport): string {
   const graphEndpoints = extractGraphEndpointResults(report);
   const expectedSteps = SAMS_API_GRAPH_STEPS.map((step) => step.name);
   const graphNames = graphEndpoints.map((endpoint) => endpoint.name);
-  const missingSteps = expectedSteps.filter((name) => !graphNames.includes(name));
+  const missingSteps = expectedSteps.filter(
+    (name) => !graphNames.includes(name),
+  );
 
   const lines = [
     "## Test summary",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUGS } from "./bugs";
 import { PROBED_BUG_SLUGS } from "./bug-probes";
 
@@ -11,6 +11,8 @@ describe("upstream bug registry", () => {
   });
 
   it("keeps probed slugs aligned with the live probe runner", () => {
-    expect(PROBED_BUG_SLUGS).toEqual(PROBED_UPSTREAM_BUGS.map((bug) => bug.slug));
+    expect(PROBED_BUG_SLUGS).toEqual(
+      PROBED_UPSTREAM_BUGS.map((bug) => bug.slug),
+    );
   });
 });

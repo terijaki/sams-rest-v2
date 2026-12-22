@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import { operationPatches } from "./operation-patches";
 
 describe("operationPatches", () => {
@@ -18,7 +18,8 @@ describe("operationPatches", () => {
     operationPatches["GET /event-types"](operation);
 
     expect(
-      operation.responses["200"].content["application/hal+json; charset=UTF-8"].schema,
+      operation.responses["200"].content["application/hal+json; charset=UTF-8"]
+        .schema,
     ).toEqual({
       type: "array",
       items: { $ref: "#/components/schemas/EventType" },

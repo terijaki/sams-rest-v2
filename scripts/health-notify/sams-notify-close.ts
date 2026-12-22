@@ -4,7 +4,10 @@
  * Invoked by .github/workflows/weekly.yml when drift, failures, and fixed-bug signals are all clear.
  */
 
-import { closeIssueWithComment, listOpenIssues } from "./sams-health-github-api";
+import {
+  closeIssueWithComment,
+  listOpenIssues,
+} from "./sams-health-github-api";
 import {
   HEALTH_CHECK_CLEAR_COMMENT,
   pickCanonicalHealthIssue,
@@ -29,7 +32,10 @@ try {
     process.exit(0);
   }
 
-  const toClose = [canonical, ...duplicateHealthIssues(openIssues, canonical.number)];
+  const toClose = [
+    canonical,
+    ...duplicateHealthIssues(openIssues, canonical.number),
+  ];
   for (const issue of toClose) {
     await closeIssueWithComment(
       fetch,

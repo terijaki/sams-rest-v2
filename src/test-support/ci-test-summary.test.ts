@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   extractGraphEndpointResults,
   extractLiveSmokeResults,
@@ -27,7 +27,8 @@ const sampleReport: VitestReport = {
         },
         {
           ancestorTitles: ["createSamsClient against MSW"],
-          title: "getTeamByUuid returns error instead of throwing when throwOnError is false",
+          title:
+            "getTeamByUuid returns error instead of throwing when throwOnError is false",
           status: "passed",
         },
       ],
@@ -49,13 +50,21 @@ describe("ci-test-summary", () => {
   it("extracts graph endpoint cases by suite title", () => {
     expect(extractGraphEndpointResults(sampleReport)).toEqual([
       { name: "getAllSeasons", status: "passed", suite: "SAMS API graph" },
-      { name: "getTeamRosterByTeamUuid", status: "passed", suite: "SAMS API graph" },
+      {
+        name: "getTeamRosterByTeamUuid",
+        status: "passed",
+        suite: "SAMS API graph",
+      },
     ]);
   });
 
   it("extracts live smoke endpoint cases", () => {
     expect(extractLiveSmokeResults(sampleReport)).toEqual([
-      { name: "getAllSeasons is public", status: "passed", suite: "SAMS smoke (live)" },
+      {
+        name: "getAllSeasons is public",
+        status: "passed",
+        suite: "SAMS smoke (live)",
+      },
     ]);
   });
 

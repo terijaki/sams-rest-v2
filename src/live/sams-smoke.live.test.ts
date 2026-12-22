@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vite-plus/test";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createSamsClient } from "../create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import { assertTeamRosterHasMembers } from "../test-support/assert-team-roster";
@@ -17,7 +17,10 @@ describe("SAMS smoke (live)", () => {
   const capturedHeaders: Record<string, string> = {};
 
   beforeAll(() => {
-    const fetchSpy = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const fetchSpy = async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ): Promise<Response> => {
       const request = new Request(input, init);
       request.headers.forEach((value, key) => {
         capturedHeaders[key.toLowerCase()] = value;
@@ -35,15 +38,21 @@ describe("SAMS smoke (live)", () => {
   it("getAllSeasons is public", async () => {
     const seasonsResult = await sams.getAllSeasons();
     expect(seasonsResult.response?.status).not.toBe(403);
-    expect(seasonsResult.error).toBeUndefined();
+    expect(
+      "error" in seasonsResult ? seasonsResult.error : undefined,
+    ).toBeUndefined();
     expect(capturedHeaders.accept).toBe("*/*");
     expect(capturedHeaders["x-api-key"]).toBeTruthy();
   }, 30_000);
 
   it("getTeamByUuid returns fixture team", async () => {
-    const teamResult = await sams.getTeamByUuid({ path: { uuid: LIVE_FIXTURES.teamUuid } });
+    const teamResult = await sams.getTeamByUuid({
+      path: { uuid: LIVE_FIXTURES.teamUuid },
+    });
     expect(teamResult.response?.status).not.toBe(403);
-    expect(teamResult.error).toBeUndefined();
+    expect(
+      "error" in teamResult ? teamResult.error : undefined,
+    ).toBeUndefined();
     expect(teamResult.data?.uuid).toBe(LIVE_FIXTURES.teamUuid);
   }, 30_000);
 
@@ -52,7 +61,9 @@ describe("SAMS smoke (live)", () => {
       path: { uuid: LIVE_FIXTURES.teamUuid },
     });
     expect(rosterResult.response?.status).not.toBe(403);
-    expect(rosterResult.error).toBeUndefined();
+    expect(
+      "error" in rosterResult ? rosterResult.error : undefined,
+    ).toBeUndefined();
     expect(rosterResult.data).toBeDefined();
     assertTeamRosterHasMembers(rosterResult.data!);
     expect(rosterResult.data?.players?.length ?? 0).toBeGreaterThan(0);

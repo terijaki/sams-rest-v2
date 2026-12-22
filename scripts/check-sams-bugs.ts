@@ -4,8 +4,8 @@
  *
  * Outputs JSON: { bugs: BugProbeResult[], checkedAt: string }
  * When GITHUB_OUTPUT / GITHUB_STEP_SUMMARY are set (Actions), also appends job
- * outputs and the step summary. Do not redirect `vp run bugs` stdout — Vite+
- * prints a command banner that is not valid JSON.
+ * outputs and the step summary. Prefer those files for CI wiring; stdout is the
+ * human/JSON report and should not be redirected into a parse target in Actions.
  *
  * Exits 0 always — a "fixed" bug is good news, not a failure.
  * Exits 1 only when SAMS_API_KEY is missing or an unexpected error occurs.
@@ -16,7 +16,10 @@
 
 import { appendFileSync } from "node:fs";
 import { runUpstreamBugProbes } from "../src/upstream/bug-probes";
-import { formatBugCheckGithubOutput, formatBugCheckStepSummary } from "./sams-bug-check";
+import {
+  formatBugCheckGithubOutput,
+  formatBugCheckStepSummary,
+} from "./sams-bug-check";
 
 const apiKey = process.env.SAMS_API_KEY;
 if (!apiKey) {

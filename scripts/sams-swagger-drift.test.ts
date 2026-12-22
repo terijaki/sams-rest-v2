@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   buildSwaggerDriftSection,
   compareSwaggerSnapshots,
@@ -251,7 +251,10 @@ describe("check-sams-swagger-drift CLI", () => {
           env: isolatedEnv,
         },
       );
-      const sameResult = JSON.parse(sameOutput) as { hasDrift: boolean; changeCount: number };
+      const sameResult = JSON.parse(sameOutput) as {
+        hasDrift: boolean;
+        changeCount: number;
+      };
       expect(sameResult.hasDrift).toBe(false);
       expect(sameResult.changeCount).toBe(0);
 

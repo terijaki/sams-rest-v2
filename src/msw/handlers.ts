@@ -5,7 +5,9 @@ import { getValidatedFixtures, ids } from "./fixtures";
 const HAL_HEADERS = { "Content-Type": "application/hal+json" };
 const BASE = SAMS_DEFAULT_BASE_URL;
 
-function halJson(body: unknown, init?: ResponseInit): HttpResponse {
+type HalBody = Record<string, unknown> | unknown[] | null;
+
+function halJson(body: HalBody, init?: ResponseInit): HttpResponse<HalBody> {
   return HttpResponse.json(body, {
     ...init,
     headers: {
@@ -15,7 +17,9 @@ function halJson(body: unknown, init?: ResponseInit): HttpResponse {
   });
 }
 
-function rejectUnlessAuthed(request: Request): HttpResponse | undefined {
+function rejectUnlessAuthed(
+  request: Request,
+): HttpResponse<HalBody> | undefined {
   if (request.headers.get("Accept") !== "*/*") {
     return new HttpResponse(null, { status: 406 });
   }
@@ -50,14 +54,17 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.season);
     }),
 
-    http.get(`${BASE}/seasons/:uuid/league-hierarchies`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.season) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.hierarchiesForSeason);
-    }),
+    http.get(
+      `${BASE}/seasons/:uuid/league-hierarchies`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.season) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.hierarchiesForSeason);
+      },
+    ),
 
     http.get(`${BASE}/league-hierarchies`, ({ request }) => {
       const rejected = rejectUnlessAuthed(request);
@@ -74,32 +81,41 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.hierarchy);
     }),
 
-    http.get(`${BASE}/league-hierarchies/:uuid/leagues`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.hierarchy) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.leaguesByHierarchy);
-    }),
+    http.get(
+      `${BASE}/league-hierarchies/:uuid/leagues`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.hierarchy) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.leaguesByHierarchy);
+      },
+    ),
 
-    http.get(`${BASE}/league-hierarchies/:uuid/competitions`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.hierarchy) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.competitionsByHierarchy);
-    }),
+    http.get(
+      `${BASE}/league-hierarchies/:uuid/competitions`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.hierarchy) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.competitionsByHierarchy);
+      },
+    ),
 
-    http.get(`${BASE}/league-hierarchies/:uuid/super-competitions`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.hierarchy) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.superCompetitionsByHierarchy);
-    }),
+    http.get(
+      `${BASE}/league-hierarchies/:uuid/super-competitions`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.hierarchy) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.superCompetitionsByHierarchy);
+      },
+    ),
 
     http.get(`${BASE}/leagues`, ({ request }) => {
       const rejected = rejectUnlessAuthed(request);
@@ -158,14 +174,17 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.matchDay);
     }),
 
-    http.get(`${BASE}/match-days/:uuid/league-matches`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.matchDay) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.matchesByMatchDay);
-    }),
+    http.get(
+      `${BASE}/match-days/:uuid/league-matches`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.matchDay) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.matchesByMatchDay);
+      },
+    ),
 
     http.get(`${BASE}/league-matches`, ({ request }) => {
       const rejected = rejectUnlessAuthed(request);
@@ -221,14 +240,17 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.competition);
     }),
 
-    http.get(`${BASE}/competitions/:uuid/match-groups`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.competition) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.matchGroupsForCompetition);
-    }),
+    http.get(
+      `${BASE}/competitions/:uuid/match-groups`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.competition) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.matchGroupsForCompetition);
+      },
+    ),
 
     http.get(`${BASE}/competitions/:uuid/rankings`, ({ request, params }) => {
       const rejected = rejectUnlessAuthed(request);
@@ -278,14 +300,17 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.matchGroup);
     }),
 
-    http.get(`${BASE}/match-groups/:uuid/competition-matches`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.matchGroup) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.matchesByMatchGroup);
-    }),
+    http.get(
+      `${BASE}/match-groups/:uuid/competition-matches`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.matchGroup) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.matchesByMatchGroup);
+      },
+    ),
 
     http.get(`${BASE}/super-competitions`, ({ request }) => {
       const rejected = rejectUnlessAuthed(request);
@@ -341,14 +366,17 @@ function createHandlers(): HttpHandler[] {
       return halJson(f.committeesForAssociation);
     }),
 
-    http.get(`${BASE}/associations/:uuid/sportsclubs`, ({ request, params }) => {
-      const rejected = rejectUnlessAuthed(request);
-      if (rejected) return rejected;
-      if (params.uuid !== ids.association) {
-        return halJson({ message: "Not found" }, { status: 404 });
-      }
-      return halJson(f.sportsclubsForAssociation);
-    }),
+    http.get(
+      `${BASE}/associations/:uuid/sportsclubs`,
+      ({ request, params }) => {
+        const rejected = rejectUnlessAuthed(request);
+        if (rejected) return rejected;
+        if (params.uuid !== ids.association) {
+          return halJson({ message: "Not found" }, { status: 404 });
+        }
+        return halJson(f.sportsclubsForAssociation);
+      },
+    ),
 
     http.get(`${BASE}/committees`, ({ request }) => {
       const rejected = rejectUnlessAuthed(request);

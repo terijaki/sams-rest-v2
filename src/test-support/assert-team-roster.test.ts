@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
-import { assertTeamRosterHasMembers, assertTeamRosterStructure } from "./assert-team-roster";
+import { describe, expect, it } from "vitest";
+import {
+  assertTeamRosterHasMembers,
+  assertTeamRosterStructure,
+} from "./assert-team-roster";
 
 describe("assertTeamRosterStructure", () => {
   it("accepts players and officials with uuid and name", () => {
@@ -14,7 +17,9 @@ describe("assertTeamRosterStructure", () => {
             portraitImageLink: null,
           },
         ],
-        officials: [{ uuid: "official-1", name: "Coach Test", role: "headCoach" }],
+        officials: [
+          { uuid: "official-1", name: "Coach Test", role: "headCoach" },
+        ],
       }),
     ).not.toThrow();
   });
@@ -28,8 +33,8 @@ describe("assertTeamRosterStructure", () => {
   });
 
   it("requires at least one player or official for hasMembers", () => {
-    expect(() => assertTeamRosterHasMembers({ players: [], officials: [] })).toThrow(
-      /no players or officials/,
-    );
+    expect(() =>
+      assertTeamRosterHasMembers({ players: [], officials: [] }),
+    ).toThrow(/no players or officials/);
   });
 });

@@ -8,7 +8,7 @@
  *   - `discovered YYYY-MM-DD`
  *   - One line on spec vs actual behaviour
  *
- * Live probes: src/upstream/bug-probes.ts (`vp run bugs`).
+ * Live probes: src/upstream/bug-probes.ts (`bun run bugs`).
  */
 
 export type SchemaObject = {
@@ -30,14 +30,24 @@ export const linkDtoOpenApiSchema = {
   },
 } as const;
 
-function halPropertyIsRef(property: unknown, component: "Links" | "Embedded"): boolean {
-  if (typeof property !== "object" || property === null || !("$ref" in property)) return false;
+function halPropertyIsRef(
+  property: unknown,
+  component: "Links" | "Embedded",
+): boolean {
+  if (
+    typeof property !== "object" ||
+    property === null ||
+    !("$ref" in property)
+  )
+    return false;
   const ref = (property as { $ref?: string }).$ref ?? "";
   return ref === `#/components/schemas/${component}`;
 }
 
 /** Map-shaped `_links` as before the Links `$ref` regression (nullable when upstream marks it). */
-export function halLinksMapProperty(nullable: boolean): Record<string, unknown> {
+export function halLinksMapProperty(
+  nullable: boolean,
+): Record<string, unknown> {
   return {
     type: "object",
     additionalProperties: { $ref: LINK_DTO_REF },
@@ -46,7 +56,9 @@ export function halLinksMapProperty(nullable: boolean): Record<string, unknown> 
 }
 
 /** Generic HAL `_embedded` map (nullable when upstream marks it). */
-export function halEmbeddedMapProperty(nullable: boolean): Record<string, unknown> {
+export function halEmbeddedMapProperty(
+  nullable: boolean,
+): Record<string, unknown> {
   return {
     type: "object",
     additionalProperties: { type: "object", additionalProperties: true },
@@ -60,7 +72,9 @@ export function halEmbeddedMapProperty(nullable: boolean): Record<string, unknow
  */
 export function openApiInputPatch(spec: unknown): void {
   if (typeof spec !== "object" || spec === null) return;
-  const components = (spec as { components?: { schemas?: Record<string, unknown> } }).components;
+  const components = (
+    spec as { components?: { schemas?: Record<string, unknown> } }
+  ).components;
   if (!components?.schemas) return;
   if (!components.schemas.LinkDto) {
     components.schemas.LinkDto = { ...linkDtoOpenApiSchema };
@@ -162,7 +176,10 @@ function patchMatchDto(schema: SchemaObject): void {
     }
     schema.required = ["uuid"];
   }
-  if (typeof schema.properties?.date === "object" && schema.properties.date !== null) {
+  if (
+    typeof schema.properties?.date === "object" &&
+    schema.properties.date !== null
+  ) {
     (schema.properties.date as { format?: string }).format = "date";
   }
 }
@@ -402,7 +419,10 @@ export const schemaPatches: Record<string, SchemaPatch> = {
 };
 
 /** Named patches then generic HAL `$ref` expansion (see docs/BUGS.md `hal-links-embedded-refs`). */
-export function applySchemaPatchPipeline(key: string, schema: SchemaObject): void {
+export function applySchemaPatchPipeline(
+  key: string,
+  schema: SchemaObject,
+): void {
   schemaPatches[key]?.(schema);
   patchHalDtoProperties(schema);
 }

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import type { BugProbeRun } from "../src/upstream/bug-probes";
-import { formatBugCheckGithubOutput, formatBugCheckStepSummary } from "./sams-bug-check";
+import {
+  formatBugCheckGithubOutput,
+  formatBugCheckStepSummary,
+} from "./sams-bug-check";
 
 const sampleRun: BugProbeRun = {
   checkedAt: "2026-09-05T04:03:00.000Z",
@@ -60,30 +63,28 @@ describe("bug-check GitHub Actions helpers", () => {
 });
 
 describe("weekly bug-check workflow", () => {
-  it("does not redirect vp run bugs stdout into a JSON file", () => {
+  it("runs bun run bugs without redirecting stdout into a JSON file", () => {
     const weekly = readFileSync(".github/workflows/weekly.yml", "utf8");
 
-    expect(weekly).toContain("vp run bugs");
-    expect(weekly).not.toContain("vp run bugs >");
+    expect(weekly).toContain("bun run bugs");
+    expect(weekly).not.toContain("bun run bugs >");
     expect(weekly).not.toContain("bug-results.json");
     expect(weekly).toContain("steps.bugs.outputs.has_fixed");
   });
 
-  it("documents that Vite+ stdout is not parseable JSON", () => {
+  it("documents that job outputs come from GITHUB_OUTPUT", () => {
     const weekly = readFileSync(".github/workflows/weekly.yml", "utf8");
     const checkScript = readFileSync("scripts/check-sams-bugs.ts", "utf8");
 
-    expect(weekly).toContain("not valid JSON");
+    expect(weekly).toContain("GITHUB_OUTPUT");
     expect(checkScript).toContain("GITHUB_OUTPUT");
   });
 });
 
-describe("vp run bugs stdout", () => {
-  it("is not valid JSON when Vite+ prepends its command banner", () => {
-    const banner = "$ bun ./scripts/check-sams-bugs.ts ⊘ cache disabled\n";
+describe("bugs CLI stdout", () => {
+  it("is valid JSON when printed without a wrapper banner", () => {
     const json = JSON.stringify({ bugs: [], checkedAt: sampleRun.checkedAt });
 
-    expect(() => JSON.parse(banner + json)).toThrow(/Unexpected token/);
     expect(() => JSON.parse(json)).not.toThrow();
   });
 });

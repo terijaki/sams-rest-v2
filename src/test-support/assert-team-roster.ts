@@ -1,6 +1,13 @@
-import type { TeamOfficialDto, TeamPlayerDto, TeamRosterDto } from "../generated/types.gen";
+import type {
+  TeamOfficialDto,
+  TeamPlayerDto,
+  TeamRosterDto,
+} from "../generated/types.gen";
 
-function assertRosterMember(member: TeamPlayerDto | TeamOfficialDto, label: string): void {
+function assertRosterMember(
+  member: TeamPlayerDto | TeamOfficialDto,
+  label: string,
+): void {
   if (!member.uuid) {
     throw new Error(`${label} is missing uuid`);
   }

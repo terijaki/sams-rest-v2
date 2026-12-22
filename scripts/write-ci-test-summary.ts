@@ -18,7 +18,9 @@ const suite = process.argv[2];
 const reportPath = process.argv[3];
 
 if (suite !== "unit" && suite !== "live") {
-  console.error("Usage: bun scripts/write-ci-test-summary.ts <unit|live> <vitest-report.json>");
+  console.error(
+    "Usage: bun scripts/write-ci-test-summary.ts <unit|live> <vitest-report.json>",
+  );
   process.exit(1);
 }
 
@@ -36,7 +38,9 @@ try {
 }
 
 const markdown =
-  suite === "unit" ? formatUnitCiSummaryMarkdown(report) : formatLiveCiSummaryMarkdown(report);
+  suite === "unit"
+    ? formatUnitCiSummaryMarkdown(report)
+    : formatLiveCiSummaryMarkdown(report);
 
 const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (summaryPath) {

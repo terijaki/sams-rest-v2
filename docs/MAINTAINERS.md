@@ -4,43 +4,43 @@ Development workflow for `sams-rest-v2`. For package usage, see [README.md](../R
 
 ## Prerequisites
 
-- [Vite+](https://viteplus.dev/) (`vp`) — unified dev toolchain
-- Node.js **22.18+**
-- Bun **1.3.14** (resolved automatically via `packageManager` in `package.json`)
+- Bun **1.5.0** (see `packageManager` in `package.json`)
+- Node.js **22.18+** (needed for `npm publish` OIDC in CI)
 
 Install dependencies:
 
 ```bash
-vp install
+bun install
 ```
 
-Cloud Agents bootstrap via `.cursor/environment.json`. The install script downloads Vite+, exports `~/.local/share/vite-plus/bin` on `PATH` in the same shell, then runs `vp install --frozen-lockfile`. Local Cursor does not run this file.
+Cloud Agents bootstrap via `.cursor/environment.json`. The install script installs Bun 1.5.0 and runs `bun install --frozen-lockfile`. Local Cursor does not run this file.
 
 ## Day-to-day commands
 
-| Command                 | Purpose                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| `vp check`              | Format, lint, and type-check                                                          |
-| `vp check --fix`        | Same as `vp check`, with autofix                                                      |
-| `vp test`               | Unit tests + MSW contract suite (no live API, no key)                                 |
-| `vp run test:api`       | Live SDK graph test through production SAMS (needs key)                               |
-| `vp pack`               | Build library to `dist/`                                                              |
-| `vp pm audit -- --prod` | Audit shipped dependencies (not dev tooling)                                          |
-| `vp run generate`       | Regenerate client from upstream swagger                                               |
-| `vp run bugs`           | Live upstream bug probes — JSON report, always exits 0 (`src/upstream/bug-probes.ts`) |
-| `vp run smoke`          | Fast live header/key check (`src/live/sams-smoke.live.test.ts`, needs key)            |
-| `vp run swagger:drift`  | Compare two `source.json` snapshots (CI helper)                                       |
+| Command                       | Purpose                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `bun lint`                    | Lint (native Bun 1.5; ignores `src/generated/**`)                                     |
+| `bun fmt` / `bun fmt --check` | Format / check formatting                                                             |
+| `bun check`                   | Type-check (native Bun 1.5)                                                           |
+| `bun run test`                | Unit tests + MSW contract suite via Vitest (no live API, no key)                      |
+| `bun run test:api`            | Live SDK graph test through production SAMS (needs key)                               |
+| `bun run build`               | Dual ESM/CJS library build to `dist/` (`bun build --library` + CJS)                   |
+| `bun audit --production`      | Audit shipped dependencies (not dev tooling)                                          |
+| `bun run generate`            | Regenerate client from upstream swagger                                               |
+| `bun run bugs`                | Live upstream bug probes — JSON report, always exits 0 (`src/upstream/bug-probes.ts`) |
+| `bun run smoke`               | Fast live header/key check (`src/live/sams-smoke.live.test.ts`, needs key)            |
+| `bun run swagger:drift`       | Compare two `source.json` snapshots (CI helper)                                       |
 
-Use `vp run <script>` for custom `package.json` scripts only. Call built-in `vp test`, `vp check`, `vp pack` directly — not `npm run`, `bun run`, or wrapper scripts. Do not add scripts that mirror built-in names (`check`, `test`, `pack`); it triggers Vite+ collision warnings in CI logs.
+TypeScript maintenance scripts run via **bun** (`bun ./scripts/...`), invoked through `bun run <script>`.
 
-TypeScript maintenance scripts run via **bun** (`bun ./scripts/...`), invoked through `vp run`.
+Phase 1 keeps plain Vitest. Do not migrate the suite to `bun test` yet.
 
 ## Codegen
 
 Regenerate from the **public** swagger document (unauthenticated fetch).
 
 ```bash
-vp run generate
+bun run generate
 ```
 
 - OpenAPI URL: `https://www.volleyball-baden.de/api/v2/swagger.json`
@@ -55,20 +55,20 @@ Commit regenerated files when upstream changes.
 Requires `SAMS_API_KEY` in the environment. **Never** log, commit, or print the key.
 
 ```bash
-vp run bugs    # exits 0; reports still_present / fixed / check_failed per bug
-vp run smoke   # public + protected endpoint; fails on HTTP 403
+bun run bugs    # exits 0; reports still_present / fixed / check_failed per bug
+bun run smoke   # public + protected endpoint; fails on HTTP 403
 ```
 
 Fixture UUIDs for live checks: `src/test-support/live-fixtures.ts` (also referenced in [BUGS.md](BUGS.md)).
 
-Baseline endpoint manifest (`src/test-support/baseline-endpoints.ts`): SDK operations a typical club-site integration needs. CI appends a job summary (`scripts/write-ci-test-summary.ts`) listing each graph endpoint case after `vp test` / live tests. Graph suites use `describeSamsApiGraphSuite` so Vitest reports one case per SDK operation.
+Baseline endpoint manifest (`src/test-support/baseline-endpoints.ts`): SDK operations a typical club-site integration needs. CI appends a job summary (`scripts/write-ci-test-summary.ts`) listing each graph endpoint case after unit / live Vitest runs. Graph suites use `describeSamsApiGraphSuite` so Vitest reports one case per SDK operation.
 
 ### Tests vs scripts
 
-| Kind                                                                               | Examples                                                | Role                                                                                                                                                                       |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vitest** (`vp test`, `vp run test:api`, `vp run smoke`)                          | unit, MSW contract, live graph, live smoke, live roster | Pass/fail gates — fail CI on regression                                                                                                                                    |
-| **Scripts** (`vp run bugs`, `generate`, `swagger:drift`, `notify`, `notify:close`) | JSON reports, codegen, workflow glue                    | `bugs` always exits 0 (a fixed upstream bug is good news); weekly health only. `vp run bugs` writes Actions outputs to `$GITHUB_OUTPUT` — do not parse its stdout as JSON. |
+| Kind                                                                                | Examples                                                | Role                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vitest** (`bun run test`, `bun run test:api`, `bun run smoke`)                    | unit, MSW contract, live graph, live smoke, live roster | Pass/fail gates — fail CI on regression                                                                                                                                     |
+| **Scripts** (`bun run bugs`, `generate`, `swagger:drift`, `notify`, `notify:close`) | JSON reports, codegen, workflow glue                    | `bugs` always exits 0 (a fixed upstream bug is good news); weekly health only. `bun run bugs` writes Actions outputs to `$GITHUB_OUTPUT` — prefer that over parsing stdout. |
 
 Upstream defect registry: `src/upstream/bugs.ts` (slug + numeric id). Live probe implementations: `src/upstream/bug-probes.ts`. Human-readable catalogue: [BUGS.md](BUGS.md). Prefer **slug** in code comments; numeric **#** remains in weekly reports for history.
 
@@ -87,9 +87,9 @@ Job names use a `Category: detail` schema (e.g. `Test: unit`, `Release: version 
 
 | Workflow           | Trigger                | Jobs                                                                                                      | Purpose                                                                                                           |
 | ------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                                            | Unit: `vp check`, `vp test`, `vp pack`, `vp pm audit -- --prod`; live: `vp test src/live` with `SAMS_API_KEY`     |
+| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                                            | Unit: lint/fmt/check, Vitest, build, `bun audit --production`; live: Vitest `src/live` with `SAMS_API_KEY`        |
 | `version-bump.yml` | PR opened/updated      | `Release: version bump`                                                                                   | Patch-bump `package.json` on PR branch when the PR touches `src/` (job always runs so branch protection can pass) |
-| `publish.yml`      | Merge to `main`        | `Test: verify`, `Release: publish`                                                                        | Verify (unit + pack + live API) → `npm publish` (OIDC) and git tag/release only if the version is new on npm      |
+| `publish.yml`      | Merge to `main`        | `Test: verify`, `Release: publish`                                                                        | Verify (unit + build + live API) → `npm publish` (OIDC) and git tag/release only if the version is new on npm     |
 | `weekly.yml`       | Saturday cron / manual | `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: drift PR`, `Health: notify` | Swagger drift, live bugs, regenerate/verify, drift PR, actionable notifications                                   |
 
 ### Weekly health check
@@ -97,18 +97,18 @@ Job names use a `Category: detail` schema (e.g. `Test: unit`, `Release: version 
 Jobs: `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: drift PR`, `Health: notify`.
 
 1. **Swagger drift** — regenerate without key, semantically compare `src/generated/source.json`
-2. **Bug check** — `vp run bugs` with `SAMS_API_KEY` (writes `$GITHUB_OUTPUT` / step summary; do not redirect stdout — Vite+ prints a command banner)
-3. **Regenerate & verify** — `vp run generate`, `vp check`, `vp test`, `vp pack`
-4. **Drift PR** — pushes `sams-swagger-drift` from current `main` with **only** `src/generated/` changes (`vp install --frozen-lockfile` before commit)
-5. **Notify** — upserts a **single** open issue labeled `sams-health` (updates the lowest-number open `[SAMS]` issue and closes duplicate trackers). When the run is fully green with no drift and no newly fixed bugs, `vp run notify:close` closes open trackers until the next actionable run.
+2. **Bug check** — `bun run bugs` with `SAMS_API_KEY` (writes `$GITHUB_OUTPUT` / step summary)
+3. **Regenerate & verify** — `bun run generate`, lint/fmt/check, Vitest, build
+4. **Drift PR** — pushes `sams-swagger-drift` from current `main` with **only** `src/generated/` changes (`bun install --frozen-lockfile` before commit)
+5. **Notify** — upserts a **single** open issue labeled `sams-health` (updates the lowest-number open `[SAMS]` issue and closes duplicate trackers). When the run is fully green with no drift and no newly fixed bugs, `bun run notify:close` closes open trackers until the next actionable run.
 
 **Required repo setting for step 4:** Settings → Actions → General → Workflow permissions → enable **Allow GitHub Actions to create and approve pull requests**. Without it, the branch is pushed but `gh pr create` fails with `GitHub Actions is not permitted to create or approve pull requests` (see issue #21).
 
 ## Dependabot
 
-Configured in [`.github/dependabot.yml`](../.github/dependabot.yml). Version updates are low-frequency; security updates are immediate.
+Configured in [`.github/dependabot.yml`](../.github/dependabot.yml) when present. Version updates are low-frequency; security updates are immediate.
 
-Version-update PRs wait at least **14 days** after a release (`cooldown.default-days`; majors/minors use 60 / 30 days). Local installs use a shorter floor via [`bunfig.toml`](../bunfig.toml) (`minimumReleaseAge = 259200`, 3 days); `vp install` delegates to Bun and honors that file.
+Version-update PRs wait at least **14 days** after a release (`cooldown.default-days`; majors/minors use 60 / 30 days). Local installs use a shorter floor via [`bunfig.toml`](../bunfig.toml) (`minimumReleaseAge = 259200`, 3 days).
 
 ### Schedule
 
@@ -121,12 +121,12 @@ Expected volume: ≤3 bun version PRs/month, ≤1 actions version PR/quarter, pl
 
 ### Version-update groups (bun)
 
-| Group                 | What it covers                             |
-| --------------------- | ------------------------------------------ |
-| `production`          | Shipped deps (`zod`) — patch/minor         |
-| `dev-toolchain-patch` | Vite+, TypeScript, `@types/node` — patches |
-| `dev-toolchain-minor` | Same toolchain — minors                    |
-| `dev-other`           | Remaining dev deps — patch/minor           |
+| Group                 | What it covers                                    |
+| --------------------- | ------------------------------------------------- |
+| `production`          | Shipped deps (`zod`) — patch/minor                |
+| `dev-toolchain-patch` | Vitest, Vite, TypeScript, `@types/node` — patches |
+| `dev-toolchain-minor` | Same toolchain — minors                           |
+| `dev-other`           | Remaining dev deps — patch/minor                  |
 
 Ignored for version updates: `@hey-api/openapi-ts` (pinned at 0.99.0), `typescript` majors (TS 7 breaks codegen). Security updates for these still open PRs via `security-all`.
 
@@ -145,13 +145,13 @@ Optional **auto-triage** (Settings → Dependabot): auto-dismiss low severity on
 Before merge:
 
 ```bash
-vp test && vp check && vp pack && vp pm audit -- --prod
+bun run test && bun lint && bun fmt --check && bun check && bun run build && bun audit --production
 ```
 
 Close without merging when:
 
 - A version PR tries to bump `@hey-api/openapi-ts` despite ignore (misconfiguration)
-- A major toolchain bump needs deliberate testing (especially Vite+ / codegen)
+- A major toolchain bump needs deliberate testing (especially Vitest / codegen)
 
 Security PRs bypass the monthly/quarterly schedule and cooldown.
 
@@ -187,9 +187,10 @@ src/
   test-support/           # Graph walker + live fixture UUIDs
 scripts/
   generate-client.ts      # Codegen entrypoint
-  check-sams-bugs.ts      # Thin CLI for vp run bugs
+  build.ts                # Dual-format library build
+  check-sams-bugs.ts      # Thin CLI for bun run bugs
   sams-bug-check.ts       # GitHub output helpers for bug probes
-  health-notify/          # Weekly GitHub issue upsert + close (vp run notify)
+  health-notify/          # Weekly GitHub issue upsert + close (bun run notify)
   check-sams-swagger-drift.ts
 docs/
   BUGS.md                 # Verified upstream API defects

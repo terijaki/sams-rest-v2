@@ -1,6 +1,10 @@
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import { LIVE_FIXTURES } from "../test-support/live-fixtures";
-import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUG_BY_SLUG, type UpstreamBugSlug } from "./bugs";
+import {
+  PROBED_UPSTREAM_BUGS,
+  UPSTREAM_BUG_BY_SLUG,
+  type UpstreamBugSlug,
+} from "./bugs";
 
 const BASE_URL = SAMS_DEFAULT_BASE_URL;
 
@@ -27,9 +31,13 @@ export type BugProbeRun = {
 
 type BugProbe = (apiKey: string) => Promise<BugProbeResult>;
 
-function bugResult(slug: UpstreamBugSlug, status: BugProbeStatus, detail?: string): BugProbeResult {
+function bugResult(
+  slug: UpstreamBugSlug,
+  status: BugProbeStatus,
+  detail?: string,
+): BugProbeResult {
   const bug = UPSTREAM_BUG_BY_SLUG[slug];
-  return { id: bug.id, slug: bug.slug, summary: bug.summary, status, detail };
+  return { id: bug.id, slug, summary: bug.summary, status, detail };
 }
 
 async function samsGet(
@@ -47,7 +55,9 @@ async function samsGet(
 }
 
 async function fetchSwaggerSpec(): Promise<Record<string, unknown> | null> {
-  const specRes = await fetch(`${BASE_URL}/swagger.json`, { headers: { Accept: "*/*" } });
+  const specRes = await fetch(`${BASE_URL}/swagger.json`, {
+    headers: { Accept: "*/*" },
+  });
   if (!specRes.ok) return null;
   return (await specRes.json()) as Record<string, unknown>;
 }
@@ -55,14 +65,25 @@ async function fetchSwaggerSpec(): Promise<Record<string, unknown> | null> {
 async function getCurrentSeasonUuid(apiKey: string): Promise<string | null> {
   const seasonRes = await samsGet("/seasons", apiKey);
   if (!seasonRes.ok) return null;
-  const seasons = (await seasonRes.json()) as Array<{ uuid?: string; currentSeason?: boolean }>;
+  const seasons = (await seasonRes.json()) as Array<{
+    uuid?: string;
+    currentSeason?: boolean;
+  }>;
   return seasons.find((season) => season.currentSeason)?.uuid ?? null;
 }
 
 function specFieldAllowsNull(field: unknown): boolean {
   if (typeof field !== "object" || field === null) return false;
-  const value = field as { nullable?: boolean; oneOf?: unknown; anyOf?: unknown };
-  return value.nullable === true || Array.isArray(value.oneOf) || Array.isArray(value.anyOf);
+  const value = field as {
+    nullable?: boolean;
+    oneOf?: unknown;
+    anyOf?: unknown;
+  };
+  return (
+    value.nullable === true ||
+    Array.isArray(value.oneOf) ||
+    Array.isArray(value.anyOf)
+  );
 }
 
 function schemaProperties(
@@ -80,13 +101,22 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
     try {
       const res = await samsGet(`/teams/${LIVE_FIXTURES.teamUuid}`, apiKey);
       if (!res.ok) {
-        return bugResult("team-logo-screen-null", "check_failed", `HTTP ${res.status}`);
+        return bugResult(
+          "team-logo-screen-null",
+          "check_failed",
+          `HTTP ${res.status}`,
+        );
       }
-      const data = (await res.json()) as { logoImageForScreenOutputLink?: string | null };
+      const data = (await res.json()) as {
+        logoImageForScreenOutputLink?: string | null;
+      };
       const isFixed =
         data.logoImageForScreenOutputLink !== null &&
         data.logoImageForScreenOutputLink !== undefined;
-      return bugResult("team-logo-screen-null", isFixed ? "fixed" : "still_present");
+      return bugResult(
+        "team-logo-screen-null",
+        isFixed ? "fixed" : "still_present",
+      );
     } catch (error) {
       return bugResult("team-logo-screen-null", "check_failed", String(error));
     }
@@ -94,7 +124,10 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
 
   "rankings-score-including-losses-null": async (apiKey) => {
     try {
-      const res = await samsGet(`/leagues/${LIVE_FIXTURES.leagueUuid}/rankings`, apiKey);
+      const res = await samsGet(
+        `/leagues/${LIVE_FIXTURES.leagueUuid}/rankings`,
+        apiKey,
+      );
       if (!res.ok) {
         return bugResult(
           "rankings-score-including-losses-null",
@@ -107,11 +140,20 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         | Array<{ scoreIncludingLosses: unknown }>;
       const entries = Array.isArray(data) ? data : (data.content ?? []);
       const isFixed = entries.some(
-        (entry) => entry.scoreIncludingLosses !== null && entry.scoreIncludingLosses !== undefined,
+        (entry) =>
+          entry.scoreIncludingLosses !== null &&
+          entry.scoreIncludingLosses !== undefined,
       );
-      return bugResult("rankings-score-including-losses-null", isFixed ? "fixed" : "still_present");
+      return bugResult(
+        "rankings-score-including-losses-null",
+        isFixed ? "fixed" : "still_present",
+      );
     } catch (error) {
-      return bugResult("rankings-score-including-losses-null", "check_failed", String(error));
+      return bugResult(
+        "rankings-score-including-losses-null",
+        "check_failed",
+        String(error),
+      );
     }
   },
 
@@ -134,19 +176,36 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
     try {
       const res = await samsGet(`/teams/${LIVE_FIXTURES.teamUuid}`, apiKey);
       if (!res.ok) {
-        return bugResult("team-empty-string-nullables", "check_failed", `HTTP ${res.status}`);
+        return bugResult(
+          "team-empty-string-nullables",
+          "check_failed",
+          `HTTP ${res.status}`,
+        );
       }
-      const data = (await res.json()) as { shortName?: string | null; clubCode?: string | null };
+      const data = (await res.json()) as {
+        shortName?: string | null;
+        clubCode?: string | null;
+      };
       const bugPresent = data.shortName === "" || data.clubCode === "";
-      return bugResult("team-empty-string-nullables", bugPresent ? "still_present" : "fixed");
+      return bugResult(
+        "team-empty-string-nullables",
+        bugPresent ? "still_present" : "fixed",
+      );
     } catch (error) {
-      return bugResult("team-empty-string-nullables", "check_failed", String(error));
+      return bugResult(
+        "team-empty-string-nullables",
+        "check_failed",
+        String(error),
+      );
     }
   },
 
   "match-date-format": async (apiKey) => {
     try {
-      const mdRes = await samsGet(`/leagues/${LIVE_FIXTURES.leagueUuid}/match-days?size=1`, apiKey);
+      const mdRes = await samsGet(
+        `/leagues/${LIVE_FIXTURES.leagueUuid}/match-days?size=1`,
+        apiKey,
+      );
       if (!mdRes.ok) {
         return bugResult(
           "match-date-format",
@@ -154,12 +213,21 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
           `HTTP ${mdRes.status} fetching match-days`,
         );
       }
-      const mdData = (await mdRes.json()) as { content?: Array<{ uuid: string }> };
+      const mdData = (await mdRes.json()) as {
+        content?: Array<{ uuid: string }>;
+      };
       const matchDayUuid = mdData.content?.[0]?.uuid;
       if (!matchDayUuid) {
-        return bugResult("match-date-format", "check_failed", "No match-day found");
+        return bugResult(
+          "match-date-format",
+          "check_failed",
+          "No match-day found",
+        );
       }
-      const matchRes = await samsGet(`/match-days/${matchDayUuid}/league-matches?size=1`, apiKey);
+      const matchRes = await samsGet(
+        `/match-days/${matchDayUuid}/league-matches?size=1`,
+        apiKey,
+      );
       if (!matchRes.ok) {
         return bugResult(
           "match-date-format",
@@ -167,12 +235,17 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
           `HTTP ${matchRes.status} fetching matches`,
         );
       }
-      const matchData = (await matchRes.json()) as { content?: Array<{ date?: string }> };
+      const matchData = (await matchRes.json()) as {
+        content?: Array<{ date?: string }>;
+      };
       const date = matchData.content?.[0]?.date;
       if (!date) {
         return bugResult("match-date-format", "check_failed", "No match found");
       }
-      return bugResult("match-date-format", !date.includes("T") ? "still_present" : "fixed");
+      return bugResult(
+        "match-date-format",
+        !date.includes("T") ? "still_present" : "fixed",
+      );
     } catch (error) {
       return bugResult("match-date-format", "check_failed", String(error));
     }
@@ -180,7 +253,9 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
 
   "match-ref-results-nullable-ref": async (apiKey) => {
     try {
-      const specRes = await fetch(`${BASE_URL}/swagger.json`, { headers: { Accept: "*/*" } });
+      const specRes = await fetch(`${BASE_URL}/swagger.json`, {
+        headers: { Accept: "*/*" },
+      });
       if (!specRes.ok) {
         return bugResult(
           "match-ref-results-nullable-ref",
@@ -191,12 +266,16 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
       const spec = (await specRes.json()) as {
         components?: {
           schemas?: {
-            LeagueMatchDto?: { properties?: { referees?: { $ref?: string; allOf?: unknown } } };
+            LeagueMatchDto?: {
+              properties?: { referees?: { $ref?: string; allOf?: unknown } };
+            };
           };
         };
       };
-      const refereesSpec = spec.components?.schemas?.LeagueMatchDto?.properties?.referees;
-      const specFixed = !refereesSpec?.$ref && refereesSpec?.allOf !== undefined;
+      const refereesSpec =
+        spec.components?.schemas?.LeagueMatchDto?.properties?.referees;
+      const specFixed =
+        !refereesSpec?.$ref && refereesSpec?.allOf !== undefined;
 
       const matchRes = await samsGet(
         `/league-matches?size=20&for-league=${LIVE_FIXTURES.leagueUuid}`,
@@ -213,8 +292,9 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         content?: Array<{ referees?: unknown; results?: unknown }>;
       };
       const hasNullField =
-        matchData.content?.some((match) => match.referees === null || match.results === null) ??
-        false;
+        matchData.content?.some(
+          (match) => match.referees === null || match.results === null,
+        ) ?? false;
       const bugPresent = !specFixed || hasNullField;
       const detail = [
         !specFixed ? "spec still uses bare $ref + nullable" : null,
@@ -228,7 +308,11 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         detail || undefined,
       );
     } catch (error) {
-      return bugResult("match-ref-results-nullable-ref", "check_failed", String(error));
+      return bugResult(
+        "match-ref-results-nullable-ref",
+        "check_failed",
+        String(error),
+      );
     }
   },
 
@@ -236,13 +320,24 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
     try {
       const spec = await fetchSwaggerSpec();
       if (!spec) {
-        return bugResult("hierarchy-parent-null", "check_failed", "Failed to fetch swagger.json");
+        return bugResult(
+          "hierarchy-parent-null",
+          "check_failed",
+          "Failed to fetch swagger.json",
+        );
       }
-      const parentField = schemaProperties(spec, "LeagueHierarchyDto")?.parentLeagueHierarchyUuid;
+      const parentField = schemaProperties(
+        spec,
+        "LeagueHierarchyDto",
+      )?.parentLeagueHierarchyUuid;
       const specDeclaresNullable = specFieldAllowsNull(parentField);
       const currentSeasonUuid = await getCurrentSeasonUuid(apiKey);
       if (!currentSeasonUuid) {
-        return bugResult("hierarchy-parent-null", "check_failed", "Current season not found");
+        return bugResult(
+          "hierarchy-parent-null",
+          "check_failed",
+          "Current season not found",
+        );
       }
       const hierarchyRes = await samsGet(
         `/league-hierarchies?for-season=${currentSeasonUuid}&size=100`,
@@ -259,11 +354,15 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         content?: Array<{ parentLeagueHierarchyUuid?: string | null }>;
       };
       const apiReturnsNullParent =
-        hierarchyData.content?.some((entry) => entry.parentLeagueHierarchyUuid === null) ?? false;
+        hierarchyData.content?.some(
+          (entry) => entry.parentLeagueHierarchyUuid === null,
+        ) ?? false;
       const bugPresent = !specDeclaresNullable && apiReturnsNullParent;
       const detail = [
         !specDeclaresNullable ? "spec still declares non-null string" : null,
-        apiReturnsNullParent ? "API returns null parentLeagueHierarchyUuid" : null,
+        apiReturnsNullParent
+          ? "API returns null parentLeagueHierarchyUuid"
+          : null,
       ]
         .filter(Boolean)
         .join("; ");
@@ -287,24 +386,36 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
           "Failed to fetch swagger.json",
         );
       }
-      const specOmitsNullable = ["CompetitionDto", "LeagueDto", "SuperCompetitionDto"].some(
-        (schemaName) => {
-          const properties = schemaProperties(spec, schemaName);
-          if (!properties) return false;
-          return NULLABLE_COMPETITION_FIELDS.some(
-            (field) => properties[field] !== undefined && !specFieldAllowsNull(properties[field]),
-          );
-        },
-      );
+      const specOmitsNullable = [
+        "CompetitionDto",
+        "LeagueDto",
+        "SuperCompetitionDto",
+      ].some((schemaName) => {
+        const properties = schemaProperties(spec, schemaName);
+        if (!properties) return false;
+        return NULLABLE_COMPETITION_FIELDS.some(
+          (field) =>
+            properties[field] !== undefined &&
+            !specFieldAllowsNull(properties[field]),
+        );
+      });
       const currentSeasonUuid = await getCurrentSeasonUuid(apiKey);
       if (!currentSeasonUuid) {
-        return bugResult("competition-null-timestamps", "check_failed", "Current season not found");
+        return bugResult(
+          "competition-null-timestamps",
+          "check_failed",
+          "Current season not found",
+        );
       }
-      const [competitionsRes, leagueRes, superCompetitionsRes] = await Promise.all([
-        samsGet(`/competitions?size=50&season=${currentSeasonUuid}`, apiKey),
-        samsGet(`/leagues/${LIVE_FIXTURES.leagueUuid}`, apiKey),
-        samsGet(`/super-competitions?size=50&season=${currentSeasonUuid}`, apiKey),
-      ]);
+      const [competitionsRes, leagueRes, superCompetitionsRes] =
+        await Promise.all([
+          samsGet(`/competitions?size=50&season=${currentSeasonUuid}`, apiKey),
+          samsGet(`/leagues/${LIVE_FIXTURES.leagueUuid}`, apiKey),
+          samsGet(
+            `/super-competitions?size=50&season=${currentSeasonUuid}`,
+            apiKey,
+          ),
+        ]);
       if (!competitionsRes.ok) {
         return bugResult(
           "competition-null-timestamps",
@@ -343,7 +454,9 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
       );
       const bugPresent = specOmitsNullable && apiReturnsNull;
       const detail = [
-        specOmitsNullable ? "spec still omits nullable on timestamp/uuid fields" : null,
+        specOmitsNullable
+          ? "spec still omits nullable on timestamp/uuid fields"
+          : null,
         apiReturnsNull ? "API returns null for unset fields" : null,
       ]
         .filter(Boolean)
@@ -354,7 +467,11 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         detail || undefined,
       );
     } catch (error) {
-      return bugResult("competition-null-timestamps", "check_failed", String(error));
+      return bugResult(
+        "competition-null-timestamps",
+        "check_failed",
+        String(error),
+      );
     }
   },
 
@@ -368,10 +485,10 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
           "Failed to fetch swagger.json",
         );
       }
-      const embeddedSpec = schemaProperties(spec, "SuperCompetitionDto")?._embedded as
-        | { additionalProperties?: { type?: string } }
-        | undefined;
-      const specExpectsObjectValues = embeddedSpec?.additionalProperties?.type === "object";
+      const embeddedSpec = schemaProperties(spec, "SuperCompetitionDto")
+        ?._embedded as { additionalProperties?: { type?: string } } | undefined;
+      const specExpectsObjectValues =
+        embeddedSpec?.additionalProperties?.type === "object";
       const currentSeasonUuid = await getCurrentSeasonUuid(apiKey);
       if (!currentSeasonUuid) {
         return bugResult(
@@ -401,7 +518,9 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
       });
       const bugPresent = specExpectsObjectValues && Boolean(apiReturnsArray);
       const detail = [
-        specExpectsObjectValues ? "spec still models _embedded values as objects" : null,
+        specExpectsObjectValues
+          ? "spec still models _embedded values as objects"
+          : null,
         apiReturnsArray ? "API returns array under _embedded" : null,
       ]
         .filter(Boolean)
@@ -412,7 +531,11 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
         detail || undefined,
       );
     } catch (error) {
-      return bugResult("embedded-sub-competitions-array", "check_failed", String(error));
+      return bugResult(
+        "embedded-sub-competitions-array",
+        "check_failed",
+        String(error),
+      );
     }
   },
 
@@ -420,11 +543,14 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
     try {
       const spec = await fetchSwaggerSpec();
       if (!spec) {
-        return bugResult("matchday-date-format", "check_failed", "Failed to fetch swagger.json");
+        return bugResult(
+          "matchday-date-format",
+          "check_failed",
+          "Failed to fetch swagger.json",
+        );
       }
-      const matchdateSpec = schemaProperties(spec, "LeagueMatchDayDto")?.matchdate as
-        | { format?: string }
-        | undefined;
+      const matchdateSpec = schemaProperties(spec, "LeagueMatchDayDto")
+        ?.matchdate as { format?: string } | undefined;
       const specUsesDateTime = matchdateSpec?.format === "date-time";
       const matchDaysRes = await samsGet(
         `/leagues/${LIVE_FIXTURES.leagueUuid}/match-days?size=5`,
@@ -440,7 +566,9 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
       const matchDaysData = (await matchDaysRes.json()) as {
         content?: Array<{ matchdate?: string }>;
       };
-      const matchdate = matchDaysData.content?.find((entry) => entry.matchdate)?.matchdate;
+      const matchdate = matchDaysData.content?.find(
+        (entry) => entry.matchdate,
+      )?.matchdate;
       if (!matchdate) {
         return bugResult(
           "matchday-date-format",
@@ -467,10 +595,12 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
   },
 };
 
-/** Slugs executed by `vp run bugs` (excludes documented-only entries). */
+/** Slugs executed by `bun run bugs` (excludes documented-only entries). */
 export const PROBED_BUG_SLUGS = PROBED_UPSTREAM_BUGS.map((bug) => bug.slug);
 
-export async function runUpstreamBugProbes(apiKey: string): Promise<BugProbeRun> {
+export async function runUpstreamBugProbes(
+  apiKey: string,
+): Promise<BugProbeRun> {
   const bugs = await Promise.all(
     PROBED_BUG_SLUGS.map((slug) => {
       const probe = bugProbes[slug];

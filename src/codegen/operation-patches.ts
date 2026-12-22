@@ -29,7 +29,10 @@ function setResponseSchema(
  * Operation-level OpenAPI patches applied before codegen.
  * Registry: src/upstream/bugs.ts · Live probes: src/upstream/bug-probes.ts
  */
-export const operationPatches: Record<string, (operation: OperationObject) => void> = {
+export const operationPatches: Record<
+  string,
+  (operation: OperationObject) => void
+> = {
   // upstream: event-types-array-response (discovered 2026-08-27)
   "GET /event-types": (operation) => {
     const schema = responseSchema(operation);
