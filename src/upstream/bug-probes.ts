@@ -593,7 +593,56 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
       return bugResult("matchday-date-format", "check_failed", String(error));
     }
   },
+
+  "hal-links-embedded-refs": async () => {
+    try {
+      const spec = await fetchSwaggerSpec();
+      if (!spec) {
+        return bugResult(
+          "hal-links-embedded-refs",
+          "check_failed",
+          "Failed to fetch swagger.json",
+        );
+      }
+      const components = spec.components as
+        { schemas?: Record<string, unknown> } | undefined;
+      const linksSchema = components?.schemas?.Links;
+      if (!linksSchema || typeof linksSchema !== "object") {
+        return bugResult(
+          "hal-links-embedded-refs",
+          "check_failed",
+          "Links schema missing from swagger components",
+        );
+      }
+      const links = linksSchema as {
+        properties?: { empty?: unknown };
+        additionalProperties?: { $ref?: string };
+      };
+      // Stub shape: `{ empty?: boolean }` without a LinkDto map.
+      const isLinksStub =
+        links.properties?.empty !== undefined &&
+        links.additionalProperties?.$ref !== "#/components/schemas/LinkDto";
+      return bugResult(
+        "hal-links-embedded-refs",
+        isLinksStub ? "still_present" : "fixed",
+        isLinksStub
+          ? "Links still `{ empty?: boolean }` stub (missing HAL link map)"
+          : undefined,
+      );
+    } catch (error) {
+      return bugResult(
+        "hal-links-embedded-refs",
+        "check_failed",
+        String(error),
+      );
+    }
+  },
 };
+
+/** Slugs with an implemented probe function (must match `probed: true` in the registry). */
+export const IMPLEMENTED_BUG_PROBE_SLUGS = Object.keys(bugProbes) as Array<
+  keyof typeof bugProbes
+>;
 
 /** Slugs executed by `bun run bugs` (excludes documented-only entries). */
 export const PROBED_BUG_SLUGS = PROBED_UPSTREAM_BUGS.map((bug) => bug.slug);

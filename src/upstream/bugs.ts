@@ -17,6 +17,8 @@ export type UpstreamBug = {
   summary: string;
   /** ISO date when the defect was first verified (optional for legacy entries). */
   discovered?: string;
+  /** ISO date when the defect was confirmed fixed upstream (omit while open). */
+  resolved?: string;
   /** Whether `bun run bugs` has a live probe for this entry. */
   probed: boolean;
 };
@@ -25,8 +27,10 @@ export const UPSTREAM_BUGS = [
   {
     id: 1,
     slug: "sbvv-missing-from-associations",
-    summary: "SBVV absent from GET /associations paginated list",
+    summary:
+      "SBVV was absent from GET /associations (fixed upstream 2026-12-22)",
     discovered: "2026-02-22",
+    resolved: "2026-12-22",
     probed: false,
   },
   {
@@ -118,9 +122,9 @@ export const UPSTREAM_BUGS = [
     id: 13,
     slug: "hal-links-embedded-refs",
     summary:
-      "Swagger replaced HAL `_links`/`_embedded` maps with Links/Embedded stubs; API still sends maps and null",
+      "Swagger `Links`/`Embedded` remain `{ empty?: boolean }` stubs; API still sends HAL maps and null",
     discovered: "2026-11-28",
-    probed: false,
+    probed: true,
   },
 ] as const satisfies readonly UpstreamBug[];
 

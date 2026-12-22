@@ -4,7 +4,6 @@ import {
   applySchemaPatchPipeline,
   halEmbeddedMapProperty,
   halLinksMapProperty,
-  openApiInputPatch,
   patchHalDtoProperties,
   schemaPatches,
   type SchemaObject,
@@ -205,18 +204,8 @@ describe("schemaPatches", () => {
   });
 
   it("restores HAL link and embedded maps from Links/Embedded $refs (hal-links-embedded-refs)", () => {
-    openApiInputPatch({
-      components: { schemas: {} },
-    });
-    const spec: { components: { schemas: Record<string, unknown> } } = {
-      components: { schemas: {} },
-    };
-    openApiInputPatch(spec);
-    expect(spec.components.schemas.LinkDto).toEqual({
-      type: "object",
-      properties: { href: { type: "string" } },
-    });
-
+    // Upstream again ships LinkDto (`{ href: string }`); we only rewrite the
+    // stub Links/Embedded components and expand remaining DTO `$ref`s.
     const linksComponent: SchemaObject = {
       properties: { empty: { type: "boolean" } },
     };

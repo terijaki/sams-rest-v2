@@ -22,14 +22,6 @@ type SchemaPatch = (schema: SchemaObject) => void;
 
 const LINK_DTO_REF = "#/components/schemas/LinkDto";
 
-/** Restored upstream component removed in newer swagger; live HAL still uses this shape. */
-export const linkDtoOpenApiSchema = {
-  type: "object",
-  properties: {
-    href: { type: "string" },
-  },
-} as const;
-
 function halPropertyIsRef(
   property: unknown,
   component: "Links" | "Embedded",
@@ -64,21 +56,6 @@ export function halEmbeddedMapProperty(
     additionalProperties: { type: "object", additionalProperties: true },
     ...(nullable ? { nullable: true } : {}),
   };
-}
-
-/**
- * Inject `LinkDto` removed from upstream components; required for HAL link maps.
- * upstream: hal-links-embedded-refs (discovered 2026-11-28).
- */
-export function openApiInputPatch(spec: unknown): void {
-  if (typeof spec !== "object" || spec === null) return;
-  const components = (
-    spec as { components?: { schemas?: Record<string, unknown> } }
-  ).components;
-  if (!components?.schemas) return;
-  if (!components.schemas.LinkDto) {
-    components.schemas.LinkDto = { ...linkDtoOpenApiSchema };
-  }
 }
 
 function patchLinksComponentSchema(schema: SchemaObject): void {
@@ -211,8 +188,8 @@ function patchMatchDayDto(schema: SchemaObject): void {
  * Keep keys identical to upstream component schema names.
  */
 export const schemaPatches: Record<string, SchemaPatch> = {
-  // upstream: hal-links-embedded-refs (discovered 2026-11-28) — swagger replaced HAL maps with
-  // `Links`/`Embedded` components (`{ empty?: boolean }`); API still returns link maps and null.
+  // upstream: hal-links-embedded-refs (discovered 2026-11-28) — `Links`/`Embedded` remain
+  // `{ empty?: boolean }` stubs (LinkDto is upstream again; most DTOs already inline HAL maps).
   Links: patchLinksComponentSchema,
   Embedded: patchEmbeddedComponentSchema,
   // Match DTOs — discovered 2026-02-22.

@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "bun:test";
-import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUGS } from "./bugs";
-import { PROBED_BUG_SLUGS } from "./bug-probes";
+import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUGS, type UpstreamBug } from "./bugs";
+import { IMPLEMENTED_BUG_PROBE_SLUGS, PROBED_BUG_SLUGS } from "./bug-probes";
 
 describe("upstream bug registry", () => {
   it("assigns unique ids and slugs", () => {
@@ -11,8 +12,31 @@ describe("upstream bug registry", () => {
   });
 
   it("keeps probed slugs aligned with the live probe runner", () => {
+    const probed = [...PROBED_BUG_SLUGS].sort();
+    const implemented = [...IMPLEMENTED_BUG_PROBE_SLUGS].sort();
+    expect(probed).toEqual(implemented as typeof probed);
     expect(PROBED_BUG_SLUGS).toEqual(
       PROBED_UPSTREAM_BUGS.map((bug) => bug.slug),
     );
+  });
+
+  it("documents every registry slug in docs/BUGS.md", () => {
+    const docs = readFileSync(
+      new URL("../../docs/BUGS.md", import.meta.url),
+      "utf8",
+    );
+    for (const bug of UPSTREAM_BUGS) {
+      expect(docs).toContain(`\`${bug.slug}\``);
+    }
+  });
+
+  it("records resolved bugs with an ISO resolved date and leaves them unprobed", () => {
+    const registry = UPSTREAM_BUGS as readonly UpstreamBug[];
+    const resolved = registry.filter((bug) => bug.resolved !== undefined);
+    expect(resolved.length).toBeGreaterThan(0);
+    for (const bug of resolved) {
+      expect(bug.resolved).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(bug.probed).toBe(false);
+    }
   });
 });
