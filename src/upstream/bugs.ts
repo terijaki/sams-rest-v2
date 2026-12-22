@@ -2,7 +2,7 @@
  * Canonical registry of documented upstream SAMS API defects.
  *
  * Human-readable catalogue: docs/BUGS.md
- * Live probes: src/upstream/bug-probes.ts (`vp run bugs`)
+ * Live probes: src/upstream/bug-probes.ts (`bun run bugs`)
  *
  * Prefer referencing bugs by `slug` in code comments and patches.
  * Numeric `id` is stable for weekly CI reports and issue history.
@@ -17,7 +17,7 @@ export type UpstreamBug = {
   summary: string;
   /** ISO date when the defect was first verified (optional for legacy entries). */
   discovered?: string;
-  /** Whether `vp run bugs` has a live probe for this entry. */
+  /** Whether `bun run bugs` has a live probe for this entry. */
   probed: boolean;
 };
 
@@ -53,7 +53,8 @@ export const UPSTREAM_BUGS = [
   {
     id: 5,
     slug: "team-empty-string-nullables",
-    summary: 'shortName/clubCode return "" instead of null on GET /teams/{uuid}',
+    summary:
+      'shortName/clubCode return "" instead of null on GET /teams/{uuid}',
     discovered: "2026-02-22",
     probed: true,
   },
@@ -67,7 +68,8 @@ export const UPSTREAM_BUGS = [
   {
     id: 7,
     slug: "match-ref-results-nullable-ref",
-    summary: "`referees`/`results` use invalid `$ref + nullable: true` OpenAPI syntax",
+    summary:
+      "`referees`/`results` use invalid `$ref + nullable: true` OpenAPI syntax",
     discovered: "2026-02-22",
     probed: true,
   },
@@ -81,28 +83,32 @@ export const UPSTREAM_BUGS = [
   {
     id: 9,
     slug: "competition-null-timestamps",
-    summary: "Competition/League/SuperCompetition unset fields return null but spec omits nullable",
+    summary:
+      "Competition/League/SuperCompetition unset fields return null but spec omits nullable",
     discovered: "2026-08-27",
     probed: true,
   },
   {
     id: 10,
     slug: "embedded-sub-competitions-array",
-    summary: "SuperCompetitionDto._embedded.sub_competitions is an array but spec expects objects",
+    summary:
+      "SuperCompetitionDto._embedded.sub_competitions is an array but spec expects objects",
     discovered: "2026-08-27",
     probed: true,
   },
   {
     id: 11,
     slug: "matchday-date-format",
-    summary: "LeagueMatchDayDto.matchdate declared as date-time but API returns YYYY-MM-DD",
+    summary:
+      "LeagueMatchDayDto.matchdate declared as date-time but API returns YYYY-MM-DD",
     discovered: "2026-08-27",
     probed: true,
   },
   {
     id: 12,
     slug: "event-types-array-response",
-    summary: "GET /event-types returns an array but spec declares a single EventType",
+    summary:
+      "GET /event-types returns an array but spec declares a single EventType",
     discovered: "2026-08-27",
     // Documented + codegen-patched only. Not live-probed: package keys often get
     // HTTP 403, and event types are outside the club-site baseline surface.

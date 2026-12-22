@@ -27,7 +27,10 @@ type BoundSdk = {
 
 export type SamsClient = BoundSdk & { client: Client };
 
-function mergeAlwaysSamsHeaders(apiKey: string, extra?: HeadersInit): Record<string, string> {
+function mergeAlwaysSamsHeaders(
+  apiKey: string,
+  extra?: HeadersInit,
+): Record<string, string> {
   const headers: Record<string, string> = {};
   if (extra instanceof Headers) {
     extra.forEach((value, key) => {

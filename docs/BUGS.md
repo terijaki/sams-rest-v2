@@ -110,8 +110,14 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 
 ```json
 {
-  "referees": { "$ref": "#/components/schemas/RefereeTeamDto", "nullable": true },
-  "results": { "$ref": "#/components/schemas/VolleyballMatchResultsDto", "nullable": true }
+  "referees": {
+    "$ref": "#/components/schemas/RefereeTeamDto",
+    "nullable": true
+  },
+  "results": {
+    "$ref": "#/components/schemas/VolleyballMatchResultsDto",
+    "nullable": true
+  }
 }
 ```
 
@@ -163,7 +169,7 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ```
 
 **Impact:** Generated Zod validators reject valid list/detail responses (`expected string, received null`).  
-**Workaround:** Patch the three DTOs in `src/codegen/schema-patches.ts` to set `nullable: true` on those fields before regenerating. Live probe: `competition-null-timestamps` (`vp run bugs`).
+**Workaround:** Patch the three DTOs in `src/codegen/schema-patches.ts` to set `nullable: true` on those fields before regenerating. Live probe: `competition-null-timestamps` (`bun run bugs`).
 
 ---
 
@@ -183,7 +189,7 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ```
 
 **Impact:** Code generators emit `z.record(…, z.object(…))` for `_embedded`, which rejects array payloads (`expected record, received array`). Same HAL looseness applies to `CompetitionDto._embedded`.  
-**Workaround:** Replace `_embedded` with `{ type: "object", additionalProperties: true }` on `CompetitionDto` and `SuperCompetitionDto` in `src/codegen/schema-patches.ts`. Live probe: `embedded-sub-competitions-array` (`vp run bugs`).
+**Workaround:** Replace `_embedded` with `{ type: "object", additionalProperties: true }` on `CompetitionDto` and `SuperCompetitionDto` in `src/codegen/schema-patches.ts`. Live probe: `embedded-sub-competitions-array` (`bun run bugs`).
 
 ---
 
@@ -199,7 +205,7 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ```
 
 **Impact:** Generated Zod validators reject valid match-day list responses (`Invalid ISO datetime`).  
-**Workaround:** Patch `LeagueMatchDayDto.matchdate` to `format: "date"` in `src/codegen/schema-patches.ts`. Live probe: `matchday-date-format` (`vp run bugs`).
+**Workaround:** Patch `LeagueMatchDayDto.matchdate` to `format: "date"` in `src/codegen/schema-patches.ts`. Live probe: `matchday-date-format` (`bun run bugs`).
 
 ---
 
@@ -211,7 +217,13 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 **Actual:** Returns a JSON array of event type objects.
 
 ```json
-[{ "uuid": "…", "name": "VBL I Schiedsrichterseminare", "category": "Schiedsrichter" }]
+[
+  {
+    "uuid": "…",
+    "name": "VBL I Schiedsrichterseminare",
+    "category": "Schiedsrichter"
+  }
+]
 ```
 
 **Impact:** Generated Zod validator rejects valid responses (`expected object, received array`).  

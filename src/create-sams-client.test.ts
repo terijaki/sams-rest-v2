@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vitest";
 import { createSamsClient } from "./create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "./constants";
 
@@ -11,10 +11,12 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe("createSamsClient", () => {
   it("requires a non-empty baseUrl and apiKey without echoing the key", () => {
-    expect(() => createSamsClient({ baseUrl: "", apiKey: "secret-value" })).toThrowError(/baseUrl/);
-    expect(() => createSamsClient({ baseUrl: SAMS_DEFAULT_BASE_URL, apiKey: "" })).toThrowError(
-      /apiKey/,
-    );
+    expect(() =>
+      createSamsClient({ baseUrl: "", apiKey: "secret-value" }),
+    ).toThrowError(/baseUrl/);
+    expect(() =>
+      createSamsClient({ baseUrl: SAMS_DEFAULT_BASE_URL, apiKey: "" }),
+    ).toThrowError(/apiKey/);
 
     try {
       createSamsClient({ baseUrl: SAMS_DEFAULT_BASE_URL, apiKey: "" });
@@ -24,14 +26,16 @@ describe("createSamsClient", () => {
   });
 
   it("always sends Accept: */* and X-API-Key, even when extra headers are provided", async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const request = new Request(input, init);
-      expect(request.headers.get("Accept")).toBe("*/*");
-      expect(request.headers.get("X-API-Key")).toBe("test-fixture-key");
-      expect(request.headers.get("X-Extra")).toBe("1");
-      expect(request.url).toBe("https://example.test/api/v2/seasons");
-      return jsonResponse([]);
-    });
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const request = new Request(input, init);
+        expect(request.headers.get("Accept")).toBe("*/*");
+        expect(request.headers.get("X-API-Key")).toBe("test-fixture-key");
+        expect(request.headers.get("X-Extra")).toBe("1");
+        expect(request.url).toBe("https://example.test/api/v2/seasons");
+        return jsonResponse([]);
+      },
+    );
 
     const sams = createSamsClient({
       baseUrl: "https://example.test/api/v2/",
@@ -51,9 +55,9 @@ describe("createSamsClient", () => {
   });
 
   it("binds SDK methods to the created client so callers do not pass { client }", async () => {
-    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
-      async () => jsonResponse({ uuid: "team-1", name: "VC Test 1" }),
-    );
+    const fetchMock = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >(async () => jsonResponse({ uuid: "team-1", name: "VC Test 1" }));
 
     const sams = createSamsClient({
       baseUrl: "https://example.test/api/v2",

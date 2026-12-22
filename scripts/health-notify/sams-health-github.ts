@@ -20,7 +20,9 @@ export function isSamsHealthTrackerIssue(issue: {
   if (issue.title.startsWith(SAMS_ISSUE_TITLE_PREFIX)) {
     return true;
   }
-  return issue.labels?.some((label) => label.name === SAMS_HEALTH_LABEL) ?? false;
+  return (
+    issue.labels?.some((label) => label.name === SAMS_HEALTH_LABEL) ?? false
+  );
 }
 
 export function healthIssueLabels(input: { hasDrift: boolean }): string[] {
@@ -41,7 +43,9 @@ export function pickCanonicalHealthIssue(
   if (trackers.length === 0) {
     return null;
   }
-  return trackers.reduce((left, right) => (left.number < right.number ? left : right));
+  return trackers.reduce((left, right) =>
+    left.number < right.number ? left : right,
+  );
 }
 
 export function duplicateHealthIssues(
@@ -50,7 +54,9 @@ export function duplicateHealthIssues(
 ): GitHubIssueListItem[] {
   return issues.filter(
     (issue) =>
-      issue.state === "open" && isSamsHealthTrackerIssue(issue) && issue.number !== canonicalNumber,
+      issue.state === "open" &&
+      isSamsHealthTrackerIssue(issue) &&
+      issue.number !== canonicalNumber,
   );
 }
 

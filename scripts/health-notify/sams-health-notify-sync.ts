@@ -21,8 +21,14 @@ function readNotifyInput() {
     date: process.env.NOTIFY_DATE ?? new Date().toISOString().split("T")[0],
     hasDrift: process.env.HAS_DRIFT === "true",
     hasFixed: process.env.HAS_FIXED === "true",
-    fixedBugIds: (process.env.FIXED_BUG_IDS ?? "").split(",").filter(Boolean).map(Number),
-    checkFailedIds: (process.env.CHECK_FAILED_IDS ?? "").split(",").filter(Boolean).map(Number),
+    fixedBugIds: (process.env.FIXED_BUG_IDS ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map(Number),
+    checkFailedIds: (process.env.CHECK_FAILED_IDS ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map(Number),
     regenFailed: process.env.REGEN_FAILED === "true",
     failureStep: process.env.FAILURE_STEP ?? "",
     swaggerJobFailed: process.env.SWAGGER_DRIFT_RESULT === "failure",
@@ -39,7 +45,11 @@ export async function upsertHealthNotifyIssue(options: {
   owner: string;
   repo: string;
   fetchImpl?: typeof fetch;
-}): Promise<{ number: number; html_url: string; action: "created" | "updated" }> {
+}): Promise<{
+  number: number;
+  html_url: string;
+  action: "created" | "updated";
+}> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const input = readNotifyInput();
   if (!input.runUrl) {
@@ -48,7 +58,12 @@ export async function upsertHealthNotifyIssue(options: {
 
   const issue = buildHealthNotifyIssue(input);
   const labels = healthIssueLabels({ hasDrift: input.hasDrift });
-  const openIssues = await listOpenIssues(fetchImpl, options.token, options.owner, options.repo);
+  const openIssues = await listOpenIssues(
+    fetchImpl,
+    options.token,
+    options.owner,
+    options.repo,
+  );
   const canonical = pickCanonicalHealthIssue(openIssues);
 
   let result: { number: number; html_url: string };
@@ -82,11 +97,17 @@ export async function upsertHealthNotifyIssue(options: {
       );
     }
   } else {
-    result = await createIssue(fetchImpl, options.token, options.owner, options.repo, {
-      title: issue.title,
-      body: issue.body,
-      labels,
-    });
+    result = await createIssue(
+      fetchImpl,
+      options.token,
+      options.owner,
+      options.repo,
+      {
+        title: issue.title,
+        body: issue.body,
+        labels,
+      },
+    );
     action = "created";
   }
 

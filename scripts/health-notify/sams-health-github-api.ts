@@ -57,11 +57,14 @@ export async function createIssue(
   repo: string,
   payload: { title: string; body: string; labels: string[] },
 ): Promise<{ number: number; html_url: string }> {
-  const response = await fetchImpl(`https://api.github.com/repos/${owner}/${repo}/issues`, {
-    method: "POST",
-    headers: githubHeaders(token),
-    body: JSON.stringify(payload),
-  });
+  const response = await fetchImpl(
+    `https://api.github.com/repos/${owner}/${repo}/issues`,
+    {
+      method: "POST",
+      headers: githubHeaders(token),
+      body: JSON.stringify(payload),
+    },
+  );
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`Failed to create issue: HTTP ${response.status}\n${text}`);
@@ -87,7 +90,9 @@ export async function updateIssue(
   );
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(`Failed to update issue #${issueNumber}: HTTP ${response.status}\n${text}`);
+    throw new Error(
+      `Failed to update issue #${issueNumber}: HTTP ${response.status}\n${text}`,
+    );
   }
   return (await response.json()) as { number: number; html_url: string };
 }
@@ -125,6 +130,8 @@ export async function closeIssueWithComment(
   );
   if (!closeResponse.ok) {
     const text = await closeResponse.text();
-    throw new Error(`Failed to close issue #${issueNumber}: HTTP ${closeResponse.status}\n${text}`);
+    throw new Error(
+      `Failed to close issue #${issueNumber}: HTTP ${closeResponse.status}\n${text}`,
+    );
   }
 }

@@ -13,26 +13,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
 
-      - name: Check
-        run: vp check
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun lint
+
+      - name: Format
+        run: bun fmt --check
+
+      - name: Typecheck
+        run: bun check
 
       - name: Test
-        run: vp test --reporter=json --outputFile=vitest-unit.json
+        run: bun run test -- --reporter=json --outputFile=vitest-unit.json
 
       - name: Write test summary
         if: always()
-        run: vp run write-test-summary unit vitest-unit.json
+        run: bun run write-test-summary unit vitest-unit.json
 
-      - name: Pack
-        run: vp pack
+      - name: Build
+        run: bun run build
 
       - name: Audit production dependencies
-        run: vp pm audit -- --prod
+        run: bun audit --production
 
   api:
     name: "Test: live API"
@@ -41,16 +49,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: voidzero-dev/setup-vp@v1
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "25"
-          cache: true
+          bun-version: "1.5.0"
+
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - name: Live API tests
         env:
           SAMS_API_KEY: ${{ secrets.SAMS_API_KEY }}
-        run: SAMS_LIVE=1 vp test src/live --reporter=json --outputFile=vitest-live.json
+        run: SAMS_LIVE=1 bunx vitest run src/live --reporter=json --outputFile=vitest-live.json
 
       - name: Write test summary
         if: always()
-        run: vp run write-test-summary live vitest-live.json
+        run: bun run write-test-summary live vitest-live.json

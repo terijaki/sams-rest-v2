@@ -4,12 +4,7 @@
  */
 
 export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export type JsonDriftChange =
   | { kind: "added"; path: string; after: JsonValue }
@@ -52,7 +47,10 @@ function asJsonValue(value: unknown): JsonValue {
 }
 
 /** Deep equality that ignores object key insertion order. */
-export function jsonEqualIgnoringKeyOrder(left: unknown, right: unknown): boolean {
+export function jsonEqualIgnoringKeyOrder(
+  left: unknown,
+  right: unknown,
+): boolean {
   if (Object.is(left, right)) {
     return true;
   }
@@ -163,7 +161,11 @@ function formatJsonSnippet(value: JsonValue): string {
   if (typeof value === "string") {
     return `\`${value}\``;
   }
-  if (typeof value === "number" || typeof value === "boolean" || value === null) {
+  if (
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    value === null
+  ) {
     return `\`${String(value)}\``;
   }
   const serialized = JSON.stringify(value);
@@ -174,7 +176,10 @@ function formatJsonSnippet(value: JsonValue): string {
 }
 
 /** Markdown list of semantic changes for CI summaries and GitHub issue bodies. */
-export function formatDriftSummaryMarkdown(changes: JsonDriftChange[], maxItems = 40): string {
+export function formatDriftSummaryMarkdown(
+  changes: JsonDriftChange[],
+  maxItems = 40,
+): string {
   if (changes.length === 0) {
     return "_No semantic changes._";
   }
@@ -252,7 +257,7 @@ export function buildSwaggerDriftSection(options: {
 
 The upstream spec at \`https://www.volleyball-baden.de/api/v2/swagger.json\` has changed since the last committed snapshot in \`${SOURCE_JSON_PATH}\`.
 
-Run \`vp run generate\` locally (no API key), review \`${SOURCE_JSON_PATH}\` plus the generated client files for downstream impact, then commit the updated files once verified.
+Run \`bun run generate\` locally (no API key), review \`${SOURCE_JSON_PATH}\` plus the generated client files for downstream impact, then commit the updated files once verified.
 ${changeBlock}
 [View workflow run](${runUrl})`;
 }

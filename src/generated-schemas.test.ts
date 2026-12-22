@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   zAssociation,
   zCompetitionDto,
@@ -71,9 +71,10 @@ describe("patched generated Zod schemas", () => {
 
   it("requires sportsclub uuid and name", () => {
     expect(() => zSportsclubDto.parse({ name: "VC Test" })).toThrow();
-    expect(zSportsclubDto.parse({ uuid: "club-1", name: "VC Test", logo: null }).uuid).toBe(
-      "club-1",
-    );
+    expect(
+      zSportsclubDto.parse({ uuid: "club-1", name: "VC Test", logo: null })
+        .uuid,
+    ).toBe("club-1");
   });
 
   it("accepts null superCompetitionUuid and latestResultUpdate on competitions", () => {
@@ -92,23 +93,28 @@ describe("patched generated Zod schemas", () => {
     ["LeagueDto", zLeagueDto],
     ["Association", zAssociation],
     ["SportsclubDto", zSportsclubDto],
-  ] as const)("accepts null and populated HAL _links/_embedded on %s", (_label, schema) => {
-    expect(
-      schema.parse({
-        ...teamFixture,
-        _links: null,
-        _embedded: null,
-      }),
-    ).toMatchObject({ _links: null, _embedded: null });
+  ] as const)(
+    "accepts null and populated HAL _links/_embedded on %s",
+    (_label, schema) => {
+      expect(
+        schema.parse({
+          ...teamFixture,
+          _links: null,
+          _embedded: null,
+        }),
+      ).toMatchObject({ _links: null, _embedded: null });
 
-    const withHal = schema.parse({
-      ...teamFixture,
-      _links: { self: { href: "https://example.test/self" } },
-      _embedded: { child: { uuid: "nested-1" } },
-    });
-    expect(withHal._links).toEqual({ self: { href: "https://example.test/self" } });
-    expect(withHal._embedded).toEqual({ child: { uuid: "nested-1" } });
-  });
+      const withHal = schema.parse({
+        ...teamFixture,
+        _links: { self: { href: "https://example.test/self" } },
+        _embedded: { child: { uuid: "nested-1" } },
+      });
+      expect(withHal._links).toEqual({
+        self: { href: "https://example.test/self" },
+      });
+      expect(withHal._embedded).toEqual({ child: { uuid: "nested-1" } });
+    },
+  );
 
   it("accepts null _links/_embedded and structured match _embedded on LeagueMatchDto", () => {
     expect(

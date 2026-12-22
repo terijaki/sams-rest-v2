@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vite-plus/test";
+import { beforeAll, describe, expect, it } from "vitest";
 import { createSamsClient } from "../create-sams-client";
 import { SAMS_DEFAULT_BASE_URL } from "../constants";
 import {
@@ -10,7 +10,9 @@ import { LIVE_FIXTURES } from "../test-support/live-fixtures";
 function requireSamsApiKey(): string {
   const apiKey = process.env.SAMS_API_KEY;
   if (!apiKey) {
-    throw new Error("SAMS_API_KEY is not set. Live roster test requires a key.");
+    throw new Error(
+      "SAMS_API_KEY is not set. Live roster test requires a key.",
+    );
   }
   return apiKey;
 }
@@ -41,6 +43,8 @@ describe("SAMS team roster (live fixture)", () => {
     });
     const players = roster?.players ?? [];
     expect(players.length).toBeGreaterThan(0);
-    expect(players.every((player) => player.uuid && player.name?.trim())).toBe(true);
+    expect(players.every((player) => player.uuid && player.name?.trim())).toBe(
+      true,
+    );
   }, 30_000);
 });

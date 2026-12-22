@@ -28,7 +28,10 @@ export type HealthNotifyIssue = {
   body: string;
 };
 
-function formatBugResultsTable(fixedBugIds: number[], checkFailedIds: number[]): string {
+function formatBugResultsTable(
+  fixedBugIds: number[],
+  checkFailedIds: number[],
+): string {
   const probedBugs = UPSTREAM_BUGS.filter((bug) => bug.probed);
   const fixedSet = new Set(fixedBugIds);
   const failedSet = new Set(checkFailedIds);
@@ -40,13 +43,20 @@ function formatBugResultsTable(fixedBugIds: number[], checkFailedIds: number[]):
         : "⚠️ Still present";
     return `| ${bug.id} | \`${bug.slug}\` | ${bug.summary} | ${status} |`;
   });
-  return ["| # | Slug | Bug | Status |", "|---|---|---|---|", ...rows].join("\n");
+  return ["| # | Slug | Bug | Status |", "|---|---|---|---|", ...rows].join(
+    "\n",
+  );
 }
 
-export function buildHealthNotifyIssue(input: HealthNotifyInput): HealthNotifyIssue {
+export function buildHealthNotifyIssue(
+  input: HealthNotifyInput,
+): HealthNotifyIssue {
   const sections: string[] = [];
   const titleParts: string[] = [];
-  const bugTable = formatBugResultsTable(input.fixedBugIds, input.checkFailedIds);
+  const bugTable = formatBugResultsTable(
+    input.fixedBugIds,
+    input.checkFailedIds,
+  );
 
   if (input.hasDrift) {
     titleParts.push("⚠️ swagger drift");
@@ -103,7 +113,8 @@ The \`${input.failureStep || "regenerate"}\` step failed after pulling the lates
     );
   }
 
-  const titleSuffix = titleParts.length > 0 ? titleParts.join(" · ") : "action required";
+  const titleSuffix =
+    titleParts.length > 0 ? titleParts.join(" · ") : "action required";
 
   return {
     title: `[SAMS] ${titleSuffix} — ${input.date}`,

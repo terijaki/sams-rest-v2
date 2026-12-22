@@ -11,25 +11,25 @@ A **generated npm package** (`sams-rest-v2`) providing a TypeScript fetch SDK, t
 
 ## Toolchain rules
 
-Use **Vite+ (`vp`)** as the dev entry point. It resolves the configured package manager (bun).
+Use **Bun 1.5** (`packageManager: bun@1.5.0`) as the package manager and native lint/format/typecheck entry point. Unit tests stay on plain **Vitest** for Phase 1 (do not migrate to `bun test` yet).
 
-| Do                                                 | Don't                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| `vp check`, `vp check --fix`, `vp test`, `vp pack` | Wrapper scripts like `"check": "vp check"` in package.json |
-| `vp run generate`, `vp run bugs`, `vp run smoke`   | Direct `bun ./scripts/...` in docs/CI (use `vp run`)       |
-| `vp install --frozen-lockfile`                     | `bun install` / `npm ci` in docs                           |
-| `npm publish` in `publish.yml` only                | `bun publish` (no OIDC/provenance support)                 |
+| Do                                                  | Don't                                                |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| `bun lint`, `bun fmt --check`, `bun check`          | Calling the removed vite-plus toolchain              |
+| `bun run test`, `bun run build`, `bun run generate` | Direct `bun test` for this package's suite (Phase 2) |
+| `bun install --frozen-lockfile`                     | Lowering or bypassing `minimumReleaseAge`            |
+| `npm publish` in `publish.yml` only                 | `bun publish` (no OIDC/provenance support)           |
 
-Do not add `package.json` scripts that mirror Vite+ built-ins — agents and CI call built-ins directly; wrapper scripts add noise and can trigger collision warnings (`vpr check` vs `vp check`).
+`package.json` scripts for `lint` / `fmt` / `check` call the Bun builtins with `--no-script` so `bun lint`, `bun fmt`, and `bun check` stay usable as both scripts and native commands.
 
-TypeScript scripts in `scripts/` are executed by **bun** via `package.json` scripts, not by a separate `tsx` dependency.
+TypeScript scripts in `scripts/` are executed by **bun** via `package.json` scripts.
 
 ## Secrets — critical
 
 `SAMS_API_KEY` is a **runtime secret** for live API calls.
 
 - **Never** log, commit, print, or echo the key
-- **Never** pass it to `vp run generate` / swagger fetch (public spec)
+- **Never** pass it to `bun run generate` / swagger fetch (public spec)
 - Cloud Agent secrets are snapshotted at run start — a new agent run is needed after secret changes
 - Cursor My Secrets ≠ GitHub Actions secrets (both may need separate configuration)
 
@@ -43,40 +43,41 @@ Valid key: length **36**, prefix **`3fe`**. Length 49 or prefix `htt` means stal
 
 ## Key files
 
-| Path                                | Role                                                    |
-| ----------------------------------- | ------------------------------------------------------- |
-| `src/create-sams-client.ts`         | Client factory; always sets `Accept: */*` + `X-API-Key` |
-| `src/codegen/schema-patches.ts`     | OpenAPI schema fixes before codegen                     |
-| `src/generated/`                    | Generated SDK — regenerate, don't hand-edit             |
-| `scripts/generate-client.ts`        | Codegen (no API key)                                    |
-| `src/upstream/bugs.ts`              | Upstream defect registry (slug + id)                    |
-| `src/upstream/bug-probes.ts`        | Live upstream bug probes                                |
-| `src/test-support/live-fixtures.ts` | Stable UUIDs for live probes/smoke                      |
-| `bunfig.toml`                       | Bun/Vite+ install policy (`minimumReleaseAge`)          |
-| `scripts/check-sams-bugs.ts`        | CLI wrapper for `vp run bugs`                           |
-| `docs/BUGS.md`                      | Documented upstream API defects                         |
-| `.cursor/environment.json`          | Cloud Agent bootstrap (`vp` on PATH, then `vp install`) |
-| `.github/dependabot.yml`            | Dependency update schedule and grouping                 |
-| `vite.config.ts`                    | Vite+ config (test, check, pack)                        |
+| Path                                | Role                                                       |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `src/create-sams-client.ts`         | Client factory; always sets `Accept: */*` + `X-API-Key`    |
+| `src/codegen/schema-patches.ts`     | OpenAPI schema fixes before codegen                        |
+| `src/generated/`                    | Generated SDK — regenerate, don't hand-edit                |
+| `scripts/generate-client.ts`        | Codegen (no API key)                                       |
+| `scripts/build.ts`                  | Dual ESM/CJS `bun build --library` / `--dts` library build |
+| `src/upstream/bugs.ts`              | Upstream defect registry (slug + id)                       |
+| `src/upstream/bug-probes.ts`        | Live upstream bug probes                                   |
+| `src/test-support/live-fixtures.ts` | Stable UUIDs for live probes/smoke                         |
+| `bunfig.toml`                       | Install floor + `bun lint` / `bun fmt` ignore patterns     |
+| `scripts/check-sams-bugs.ts`        | CLI wrapper for `bun run bugs`                             |
+| `docs/BUGS.md`                      | Documented upstream API defects                            |
+| `.cursor/environment.json`          | Cloud Agent bootstrap (Bun 1.5.0, then `bun install`)      |
+| `vitest.config.ts`                  | Vitest config (unit + live suites)                         |
 
 ## Verification checklist
 
 When asked to verify the package or an issue:
 
 ```bash
-vp install --frozen-lockfile
-vp test && vp check && vp pack
-vp pm audit -- --prod                 # shipped deps only; full audit may fail on dev tooling
-vp run generate                       # public swagger only
-vp run bugs                           # needs SAMS_API_KEY
-vp run smoke                          # needs SAMS_API_KEY; fails on HTTP 403
+bun install --frozen-lockfile
+bun lint && bun fmt --check && bun check
+bun run test && bun run build
+bun audit --production
+bun run generate # public swagger only
+bun run bugs # needs SAMS_API_KEY
+bun run smoke # needs SAMS_API_KEY; fails on HTTP 403
 ```
 
 Smoke test must hit a **protected** endpoint (e.g. `getTeamByUuid`), not only public `/seasons`.
 
 ### Dependabot PRs
 
-Dependabot opens grouped PRs per [`.github/dependabot.yml`](.github/dependabot.yml). Before merging any Dependabot PR, run the verification checklist above. Do not auto-merge semver-major updates without review. Security PRs are immediate; version PRs follow monthly (bun) or quarterly (actions) schedules.
+Before merging any Dependabot PR, run the verification checklist above. Do not auto-merge semver-major updates without review. Security PRs are immediate; version PRs follow monthly (bun) or quarterly (actions) schedules.
 
 ## API behaviour agents should know
 
@@ -90,8 +91,8 @@ Dependabot opens grouped PRs per [`.github/dependabot.yml`](.github/dependabot.y
 ### Regenerate after swagger change
 
 ```bash
-vp run generate
-vp check && vp test && vp pack
+bun run generate
+bun lint && bun fmt --check && bun check && bun run test && bun run build
 # commit src/generated/ if changed
 ```
 

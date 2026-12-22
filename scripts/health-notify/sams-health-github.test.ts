@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vitest";
 import {
   duplicateHealthIssues,
   healthIssueLabels,
@@ -7,7 +7,11 @@ import {
   type GitHubIssueListItem,
 } from "./sams-health-github";
 
-function issue(number: number, title: string, labels: string[] = []): GitHubIssueListItem {
+function issue(
+  number: number,
+  title: string,
+  labels: string[] = [],
+): GitHubIssueListItem {
   return {
     number,
     title,
@@ -18,16 +22,26 @@ function issue(number: number, title: string, labels: string[] = []): GitHubIssu
 
 describe("sams-health-github", () => {
   it("recognizes legacy title-only and labeled trackers", () => {
-    expect(isSamsHealthTrackerIssue({ title: "[SAMS] ⚠️ swagger drift — 2026-10-03" })).toBe(true);
-    expect(isSamsHealthTrackerIssue({ title: "Other", labels: [{ name: "sams-health" }] })).toBe(
-      true,
-    );
+    expect(
+      isSamsHealthTrackerIssue({
+        title: "[SAMS] ⚠️ swagger drift — 2026-10-03",
+      }),
+    ).toBe(true);
+    expect(
+      isSamsHealthTrackerIssue({
+        title: "Other",
+        labels: [{ name: "sams-health" }],
+      }),
+    ).toBe(true);
     expect(isSamsHealthTrackerIssue({ title: "Random issue" })).toBe(false);
   });
 
   it("adds swagger-drift label only when drift is reported", () => {
     expect(healthIssueLabels({ hasDrift: false })).toEqual(["sams-health"]);
-    expect(healthIssueLabels({ hasDrift: true })).toEqual(["sams-health", "swagger-drift"]);
+    expect(healthIssueLabels({ hasDrift: true })).toEqual([
+      "sams-health",
+      "swagger-drift",
+    ]);
   });
 
   it("keeps the lowest-number open issue as canonical", () => {

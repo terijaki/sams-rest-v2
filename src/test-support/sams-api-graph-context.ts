@@ -29,7 +29,10 @@ export function pageItems<T>(page: { content?: T[] } | T[] | undefined): T[] {
   return Array.isArray(page) ? page : (page?.content ?? []);
 }
 
-export function firstUuid(items: UuidCarrier[] | undefined, label: string): string {
+export function firstUuid(
+  items: UuidCarrier[] | undefined,
+  label: string,
+): string {
   const uuid = items?.find((item) => item.uuid)?.uuid;
   if (!uuid) {
     throw new Error(`No ${label} uuid found in live response`);
@@ -37,7 +40,9 @@ export function firstUuid(items: UuidCarrier[] | undefined, label: string): stri
   return uuid;
 }
 
-export function firstOptionalUuid(items: UuidCarrier[] | undefined): string | undefined {
+export function firstOptionalUuid(
+  items: UuidCarrier[] | undefined,
+): string | undefined {
   return items?.find((item) => item.uuid)?.uuid;
 }
 
@@ -50,7 +55,9 @@ export function firstFromPage<T extends UuidCarrier>(
 
 export async function firstUuidFromCalls(
   label: string,
-  calls: Array<() => Promise<{ content?: UuidCarrier[] } | UuidCarrier[] | undefined>>,
+  calls: Array<
+    () => Promise<{ content?: UuidCarrier[] } | UuidCarrier[] | undefined>
+  >,
 ): Promise<string> {
   for (const call of calls) {
     const page = await call();

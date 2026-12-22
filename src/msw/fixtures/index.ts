@@ -85,7 +85,11 @@ function page<T>(content: T[]) {
 
 const embeddedTeams = {
   team1: { uuid: ids.team, name: "VC Test 1", sportsclubUuid: ids.sportsclub },
-  team2: { uuid: ids.teamGuest, name: "VC Test 2", sportsclubUuid: ids.sportsclubGuest },
+  team2: {
+    uuid: ids.teamGuest,
+    name: "VC Test 2",
+    sportsclubUuid: ids.sportsclubGuest,
+  },
 };
 
 export const fixtures = {
@@ -304,23 +308,38 @@ export const fixtures = {
 const validated = {
   seasons: zGetAllSeasonsResponse.parse(fixtures.seasons),
   season: zGetSeasonByUuidResponse.parse(fixtures.season),
-  hierarchiesForSeason: zGetLeagueHierarchiesForSeasonResponse.parse(page([fixtures.hierarchy])),
+  hierarchiesForSeason: zGetLeagueHierarchiesForSeasonResponse.parse(
+    page([fixtures.hierarchy]),
+  ),
   hierarchy: zGetLeagueHierarchyByUuidResponse.parse(fixtures.hierarchy),
-  leaguesByHierarchy: zGetLeaguesByLeagueHierarchyResponse.parse(page([fixtures.league])),
+  leaguesByHierarchy: zGetLeaguesByLeagueHierarchyResponse.parse(
+    page([fixtures.league]),
+  ),
   competitionsByHierarchy: zGetCompetitionsByLeagueHierarchyResponse.parse(
     page([fixtures.competition]),
   ),
-  superCompetitionsByHierarchy: zGetSuperCompetitionsByLeagueHierarchyResponse.parse(
-    page([fixtures.superCompetition]),
-  ),
+  superCompetitionsByHierarchy:
+    zGetSuperCompetitionsByLeagueHierarchyResponse.parse(
+      page([fixtures.superCompetition]),
+    ),
   league: zGetLeagueByUuidResponse.parse(fixtures.league),
-  matchDaysForLeague: zGetMatchDaysForLeagueResponse.parse(page([fixtures.matchDay])),
-  leagueRankings: zGetRankingsForLeagueResponse.parse(fixtures.leagueRankingsPage),
-  teamsForLeague: zGetTeamsForLeagueResponse.parse(page([fixtures.team, fixtures.teamGuest])),
+  matchDaysForLeague: zGetMatchDaysForLeagueResponse.parse(
+    page([fixtures.matchDay]),
+  ),
+  leagueRankings: zGetRankingsForLeagueResponse.parse(
+    fixtures.leagueRankingsPage,
+  ),
+  teamsForLeague: zGetTeamsForLeagueResponse.parse(
+    page([fixtures.team, fixtures.teamGuest]),
+  ),
   matchDay: zGetMatchDayByUuidResponse.parse(fixtures.matchDay),
-  matchesByMatchDay: zGetMatchesByMatchDayResponse.parse(page([fixtures.leagueMatch])),
+  matchesByMatchDay: zGetMatchesByMatchDayResponse.parse(
+    page([fixtures.leagueMatch]),
+  ),
   leagueMatch: zGetLeagueMatchByUuidResponse.parse(fixtures.leagueMatch),
-  leagueMatches: zGetAllLeagueMatchesResponse.parse(page([fixtures.leagueMatch])),
+  leagueMatches: zGetAllLeagueMatchesResponse.parse(
+    page([fixtures.leagueMatch]),
+  ),
   team: zGetTeamByUuidResponse.parse(fixtures.team),
   teamGuest: zGetTeamByUuidResponse.parse(fixtures.teamGuest),
   roster: zGetTeamRosterByTeamUuidResponse.parse(fixtures.roster),
@@ -328,31 +347,49 @@ const validated = {
   matchGroupsForCompetition: zGetMatchGroupsForCompetitionResponse.parse(
     page([fixtures.matchGroup]),
   ),
-  competitionRankings: zGetRankingsForCompetitionResponse.parse(fixtures.competitionRankingsPage),
+  competitionRankings: zGetRankingsForCompetitionResponse.parse(
+    fixtures.competitionRankingsPage,
+  ),
   teamsForCompetition: zGetTeamsForCompetitionResponse.parse(
     page([fixtures.team, fixtures.teamGuest]),
   ),
   competitionMatches: zGetAllCompetitionMatchesWithFilterResponse.parse(
     page([fixtures.competitionMatch]),
   ),
-  competitionMatch: zGetCompetitionMatchByUuidResponse.parse(fixtures.competitionMatch),
-  superCompetition: zGetSuperCompetitionByUuidResponse.parse(fixtures.superCompetition),
+  competitionMatch: zGetCompetitionMatchByUuidResponse.parse(
+    fixtures.competitionMatch,
+  ),
+  superCompetition: zGetSuperCompetitionByUuidResponse.parse(
+    fixtures.superCompetition,
+  ),
   allLeagues: zGetAllLeaguesResponse.parse(page([fixtures.league])),
-  allHierarchies: zGetAllLeagueHierarchiesResponse.parse(page([fixtures.hierarchy])),
+  allHierarchies: zGetAllLeagueHierarchiesResponse.parse(
+    page([fixtures.hierarchy]),
+  ),
   allMatchDays: zGetAllMatchDaysResponse.parse(page([fixtures.matchDay])),
   allMatchGroups: zGetAllMatchGroupsResponse.parse(page([fixtures.matchGroup])),
   matchGroup: zGetMatchGroupByUuidResponse.parse(fixtures.matchGroup),
-  matchesByMatchGroup: zGetMatchesByMatchGroupResponse.parse(page([fixtures.competitionMatch])),
-  allCompetitions: zGetAllCompetitionsResponse.parse(page([fixtures.competition])),
-  allSuperCompetitions: zGetAllSuperCompetitionsResponse.parse(page([fixtures.superCompetition])),
-  allTeams: zGetAllTeamsResponse.parse(page([fixtures.team, fixtures.teamGuest])),
+  matchesByMatchGroup: zGetMatchesByMatchGroupResponse.parse(
+    page([fixtures.competitionMatch]),
+  ),
+  allCompetitions: zGetAllCompetitionsResponse.parse(
+    page([fixtures.competition]),
+  ),
+  allSuperCompetitions: zGetAllSuperCompetitionsResponse.parse(
+    page([fixtures.superCompetition]),
+  ),
+  allTeams: zGetAllTeamsResponse.parse(
+    page([fixtures.team, fixtures.teamGuest]),
+  ),
   allSportsclubs: zGetAllSportsclubsResponse.parse(
     page([fixtures.sportsclub, fixtures.sportsclubGuest]),
   ),
   sportsclub: zGetSportsclubResponse.parse(fixtures.sportsclub),
   allAssociations: zGetAssociationsResponse.parse(page([fixtures.association])),
   association: zGetAssociationByUuidResponse.parse(fixtures.association),
-  committeesForAssociation: zGetCommitteesForAssociationResponse.parse(page([fixtures.committee])),
+  committeesForAssociation: zGetCommitteesForAssociationResponse.parse(
+    page([fixtures.committee]),
+  ),
   sportsclubsForAssociation: zGetSportsclubsForAssociationResponse.parse(
     page([fixtures.sportsclub, fixtures.sportsclubGuest]),
   ),

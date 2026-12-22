@@ -48,10 +48,11 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getLeagueHierarchiesForSeason",
     operations: ["getLeagueHierarchiesForSeason"],
     run: async (sams, ctx) => {
-      const { data: hierarchiesForSeason } = await sams.getLeagueHierarchiesForSeason({
-        path: { uuid: ctx.seasonUuid! },
-        query: { size: SAMS_GRAPH_DISCOVERY_PAGE_SIZE },
-      });
+      const { data: hierarchiesForSeason } =
+        await sams.getLeagueHierarchiesForSeason({
+          path: { uuid: ctx.seasonUuid! },
+          query: { size: SAMS_GRAPH_DISCOVERY_PAGE_SIZE },
+        });
       ctx.hierarchies = pageItems(hierarchiesForSeason);
       ctx.hierarchyUuid = firstUuid(ctx.hierarchies, "league hierarchy");
     },
@@ -60,7 +61,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getLeagueHierarchyByUuid",
     operations: ["getLeagueHierarchyByUuid"],
     run: async (sams, ctx) => {
-      await sams.getLeagueHierarchyByUuid({ path: { uuid: ctx.hierarchyUuid! } });
+      await sams.getLeagueHierarchyByUuid({
+        path: { uuid: ctx.hierarchyUuid! },
+      });
     },
   },
   {
@@ -83,7 +86,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
           ),
         () =>
           sams
-            .getAllLeagues({ query: { size: SAMS_GRAPH_PAGE_SIZE, season: ctx.seasonUuid! } })
+            .getAllLeagues({
+              query: { size: SAMS_GRAPH_PAGE_SIZE, season: ctx.seasonUuid! },
+            })
             .then(({ data }) => data),
       ]);
     },
@@ -111,7 +116,10 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
   },
   {
     name: "getSuperCompetitionsByLeagueHierarchy",
-    operations: ["getSuperCompetitionsByLeagueHierarchy", "getAllSuperCompetitions"],
+    operations: [
+      "getSuperCompetitionsByLeagueHierarchy",
+      "getAllSuperCompetitions",
+    ],
     run: async (sams, ctx) => {
       ctx.superCompetitionUuid = await firstUuidFromCalls("super-competition", [
         () =>
@@ -150,7 +158,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
             })
             .then(({ data }) => data),
         () =>
-          sams.getAllMatchDays({ query: { size: SAMS_GRAPH_PAGE_SIZE } }).then(({ data }) => data),
+          sams
+            .getAllMatchDays({ query: { size: SAMS_GRAPH_PAGE_SIZE } })
+            .then(({ data }) => data),
       ]);
     },
   },
@@ -173,7 +183,10 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
               query: { size: SAMS_GRAPH_PAGE_SIZE },
             })
             .then(({ data }) => data),
-        () => sams.getAllTeams({ query: { size: SAMS_GRAPH_PAGE_SIZE } }).then(({ data }) => data),
+        () =>
+          sams
+            .getAllTeams({ query: { size: SAMS_GRAPH_PAGE_SIZE } })
+            .then(({ data }) => data),
       ]);
     },
   },
@@ -199,7 +212,10 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
         () =>
           sams
             .getAllLeagueMatches({
-              query: { size: SAMS_GRAPH_PAGE_SIZE, "for-league": ctx.leagueUuid! },
+              query: {
+                size: SAMS_GRAPH_PAGE_SIZE,
+                "for-league": ctx.leagueUuid!,
+              },
             })
             .then(({ data }) => data),
       ]);
@@ -261,7 +277,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getRankingsForCompetition",
     operations: ["getRankingsForCompetition"],
     run: async (sams, ctx) => {
-      await sams.getRankingsForCompetition({ path: { uuid: ctx.competitionUuid! } });
+      await sams.getRankingsForCompetition({
+        path: { uuid: ctx.competitionUuid! },
+      });
     },
   },
   {
@@ -282,7 +300,10 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
         () =>
           sams
             .getAllCompetitionMatchesWithFilter({
-              query: { size: SAMS_GRAPH_PAGE_SIZE, "for-competition": ctx.competitionUuid! },
+              query: {
+                size: SAMS_GRAPH_PAGE_SIZE,
+                "for-competition": ctx.competitionUuid!,
+              },
             })
             .then(({ data }) => data),
       ]);
@@ -292,14 +313,18 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getCompetitionMatchByUuid",
     operations: ["getCompetitionMatchByUuid"],
     run: async (sams, ctx) => {
-      await sams.getCompetitionMatchByUuid({ path: { uuid: ctx.competitionMatchUuid! } });
+      await sams.getCompetitionMatchByUuid({
+        path: { uuid: ctx.competitionMatchUuid! },
+      });
     },
   },
   {
     name: "getSuperCompetitionByUuid",
     operations: ["getSuperCompetitionByUuid"],
     run: async (sams, ctx) => {
-      await sams.getSuperCompetitionByUuid({ path: { uuid: ctx.superCompetitionUuid! } });
+      await sams.getSuperCompetitionByUuid({
+        path: { uuid: ctx.superCompetitionUuid! },
+      });
     },
   },
   {
@@ -313,7 +338,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getAllLeagueHierarchies",
     operations: ["getAllLeagueHierarchies"],
     run: async (sams) => {
-      await sams.getAllLeagueHierarchies({ query: { size: SAMS_GRAPH_PAGE_SIZE } });
+      await sams.getAllLeagueHierarchies({
+        query: { size: SAMS_GRAPH_PAGE_SIZE },
+      });
     },
   },
   {
@@ -363,7 +390,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getAllSuperCompetitions",
     operations: ["getAllSuperCompetitions"],
     run: async (sams) => {
-      await sams.getAllSuperCompetitions({ query: { size: SAMS_GRAPH_PAGE_SIZE } });
+      await sams.getAllSuperCompetitions({
+        query: { size: SAMS_GRAPH_PAGE_SIZE },
+      });
     },
   },
   {
@@ -398,7 +427,9 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     run: async (sams, ctx) => {
       ctx.associationUuid = await firstUuidFromCalls("association", [
         () =>
-          sams.getAssociations({ query: { size: SAMS_GRAPH_PAGE_SIZE } }).then(({ data }) => data),
+          sams
+            .getAssociations({ query: { size: SAMS_GRAPH_PAGE_SIZE } })
+            .then(({ data }) => data),
       ]);
     },
   },
@@ -413,11 +444,14 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     name: "getCommitteesForAssociation",
     operations: ["getCommitteesForAssociation"],
     run: async (sams, ctx) => {
-      const { data: committeesForAssociation } = await sams.getCommitteesForAssociation({
-        path: { uuid: ctx.associationUuid! },
-        query: { size: SAMS_GRAPH_PAGE_SIZE },
-      });
-      ctx.committeeUuid = firstOptionalUuid(pageItems(committeesForAssociation));
+      const { data: committeesForAssociation } =
+        await sams.getCommitteesForAssociation({
+          path: { uuid: ctx.associationUuid! },
+          query: { size: SAMS_GRAPH_PAGE_SIZE },
+        });
+      ctx.committeeUuid = firstOptionalUuid(
+        pageItems(committeesForAssociation),
+      );
     },
   },
   {
@@ -444,7 +478,11 @@ export const SAMS_API_GRAPH_STEPS: SamsApiGraphStep[] = [
     run: async (sams, ctx) => {
       ctx.locationUuid = await firstUuidFromCalls("location", [
         () =>
-          sams.getAllLocations({ query: { size: SAMS_GRAPH_PAGE_SIZE } }).then(({ data }) => data),
+          sams
+            .getAllLocations({ query: { size: SAMS_GRAPH_PAGE_SIZE } })
+            .then(
+              ({ data }) => data as { content?: UuidCarrier[] } | undefined,
+            ),
       ]);
     },
   },

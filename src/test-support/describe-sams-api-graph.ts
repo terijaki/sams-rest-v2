@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, it } from "vite-plus/test";
+import { afterAll, afterEach, beforeAll, describe, it } from "vitest";
 import type { SamsClient } from "../create-sams-client";
 import { createSamsApiGraphContext } from "./sams-api-graph-context";
 import { SAMS_API_GRAPH_STEPS } from "./sams-api-graph-steps";
@@ -16,7 +16,9 @@ export type DescribeSamsApiGraphOptions = {
  * Registers one Vitest case per SAMS GET endpoint in dependency order.
  * Shared context (discovered UUIDs) flows from earlier cases to later ones.
  */
-export function describeSamsApiGraphSuite(options: DescribeSamsApiGraphOptions): void {
+export function describeSamsApiGraphSuite(
+  options: DescribeSamsApiGraphOptions,
+): void {
   describe(options.suiteName, () => {
     let sams: SamsClient;
     const ctx = createSamsApiGraphContext();
