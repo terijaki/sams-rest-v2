@@ -22,7 +22,7 @@ Cloud Agents bootstrap via `.cursor/environment.json`. The install script instal
 | `bun lint`                    | Lint (native Bun 1.5; ignores `src/generated/**`)                                     |
 | `bun fmt` / `bun fmt --check` | Format / check formatting                                                             |
 | `bun check`                   | Type-check (native Bun 1.5)                                                           |
-| `bun run test`                | Unit tests + MSW contract suite via Vitest (no live API, no key)                      |
+| `bun run test` / `bun test`   | Unit tests + MSW contract suite via `bun test` (no live API, no key)                  |
 | `bun run test:api`            | Live SDK graph test through production SAMS (needs key)                               |
 | `bun run build`               | Dual ESM/CJS library build to `dist/` (`bun build --library` + CJS)                   |
 | `bun audit --production`      | Audit shipped dependencies (not dev tooling)                                          |
@@ -33,7 +33,7 @@ Cloud Agents bootstrap via `.cursor/environment.json`. The install script instal
 
 TypeScript maintenance scripts run via **bun** (`bun ./scripts/...`), invoked through `bun run <script>`.
 
-Phase 1 keeps plain Vitest. Do not migrate the suite to `bun test` yet.
+Phase 2 uses Bun 1.5's built-in `bun test`. Live suites are excluded by default via `bunfig.toml` `[test].pathIgnorePatterns`; `test:api` / `smoke` clear that with `--path-ignore-patterns=`.
 
 ## Codegen
 
@@ -61,13 +61,13 @@ bun run smoke   # public + protected endpoint; fails on HTTP 403
 
 Fixture UUIDs for live checks: `src/test-support/live-fixtures.ts` (also referenced in [BUGS.md](BUGS.md)).
 
-Baseline endpoint manifest (`src/test-support/baseline-endpoints.ts`): SDK operations a typical club-site integration needs. CI appends a job summary (`scripts/write-ci-test-summary.ts`) listing each graph endpoint case after unit / live Vitest runs. Graph suites use `describeSamsApiGraphSuite` so Vitest reports one case per SDK operation.
+Baseline endpoint manifest (`src/test-support/baseline-endpoints.ts`): SDK operations a typical club-site integration needs. CI appends a job summary (`scripts/write-ci-test-summary.ts`) listing each graph endpoint case after unit / live `bun test` runs (Bun JUnit XML via `--reporter=junit --reporter-junit-suites=flat`). Graph suites use `describeSamsApiGraphSuite` so the runner reports one case per SDK operation.
 
 ### Tests vs scripts
 
 | Kind                                                                                | Examples                                                | Role                                                                                                                                                                        |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vitest** (`bun run test`, `bun run test:api`, `bun run smoke`)                    | unit, MSW contract, live graph, live smoke, live roster | Pass/fail gates — fail CI on regression                                                                                                                                     |
+| **`bun test`** (`bun run test`, `bun run test:api`, `bun run smoke`)                | unit, MSW contract, live graph, live smoke, live roster | Pass/fail gates — fail CI on regression                                                                                                                                     |
 | **Scripts** (`bun run bugs`, `generate`, `swagger:drift`, `notify`, `notify:close`) | JSON reports, codegen, workflow glue                    | `bugs` always exits 0 (a fixed upstream bug is good news); weekly health only. `bun run bugs` writes Actions outputs to `$GITHUB_OUTPUT` — prefer that over parsing stdout. |
 
 Upstream defect registry: `src/upstream/bugs.ts` (slug + numeric id). Live probe implementations: `src/upstream/bug-probes.ts`. Human-readable catalogue: [BUGS.md](BUGS.md). Prefer **slug** in code comments; numeric **#** remains in weekly reports for history.
@@ -87,7 +87,7 @@ Job names use a `Category: detail` schema (e.g. `Test: unit`, `Release: version 
 
 | Workflow           | Trigger                | Jobs                                                                                                      | Purpose                                                                                                           |
 | ------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                                            | Unit: lint/fmt/check, Vitest, build, `bun audit --production`; live: Vitest `src/live` with `SAMS_API_KEY`        |
+| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                                            | Unit: lint/fmt/check, `bun test`, build, `bun audit --production`; live: `bun test src/live` with `SAMS_API_KEY`  |
 | `version-bump.yml` | PR opened/updated      | `Release: version bump`                                                                                   | Patch-bump `package.json` on PR branch when the PR touches `src/` (job always runs so branch protection can pass) |
 | `publish.yml`      | Merge to `main`        | `Test: verify`, `Release: publish`                                                                        | Verify (unit + build + live API) → `npm publish` (OIDC) and git tag/release only if the version is new on npm     |
 | `weekly.yml`       | Saturday cron / manual | `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: drift PR`, `Health: notify` | Swagger drift, live bugs, regenerate/verify, drift PR, actionable notifications                                   |
@@ -98,7 +98,7 @@ Jobs: `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Heal
 
 1. **Swagger drift** — regenerate without key, semantically compare `src/generated/source.json`
 2. **Bug check** — `bun run bugs` with `SAMS_API_KEY` (writes `$GITHUB_OUTPUT` / step summary)
-3. **Regenerate & verify** — `bun run generate`, lint/fmt/check, Vitest, build
+3. **Regenerate & verify** — `bun run generate`, lint/fmt/check, `bun test`, build
 4. **Drift PR** — pushes `sams-swagger-drift` from current `main` with **only** `src/generated/` changes (`bun install --frozen-lockfile` before commit)
 5. **Notify** — upserts a **single** open issue labeled `sams-health` (updates the lowest-number open `[SAMS]` issue and closes duplicate trackers). When the run is fully green with no drift and no newly fixed bugs, `bun run notify:close` closes open trackers until the next actionable run.
 
@@ -124,7 +124,7 @@ Expected volume: ≤3 bun version PRs/month, ≤1 actions version PR/quarter, pl
 | Group                 | What it covers                                    |
 | --------------------- | ------------------------------------------------- |
 | `production`          | Shipped deps (`zod`) — patch/minor                |
-| `dev-toolchain-patch` | Vitest, Vite, TypeScript, `@types/node` — patches |
+| `dev-toolchain-patch` | TypeScript, `@types/node`, `@types/bun` — patches |
 | `dev-toolchain-minor` | Same toolchain — minors                           |
 | `dev-other`           | Remaining dev deps — patch/minor                  |
 
@@ -151,7 +151,7 @@ bun run test && bun lint && bun fmt --check && bun check && bun run build && bun
 Close without merging when:
 
 - A version PR tries to bump `@hey-api/openapi-ts` despite ignore (misconfiguration)
-- A major toolchain bump needs deliberate testing (especially Vitest / codegen)
+- A major toolchain bump needs deliberate testing (especially Bun / codegen)
 
 Security PRs bypass the monthly/quarterly schedule and cooldown.
 
@@ -183,7 +183,8 @@ src/
   codegen/                # Schema patches for hey-api
   generated/              # Generated SDK, types, Zod (do not hand-edit)
   upstream/               # Bug registry + live probes
-  live/                   # Live API vitest suites (graph + smoke)
+  live/                   # Live API bun:test suites (graph + smoke)
+  msw/                    # MSW handlers + Bun-compatible defineNetwork server
   test-support/           # Graph walker + live fixture UUIDs
 scripts/
   generate-client.ts      # Codegen entrypoint

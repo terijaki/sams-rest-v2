@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { operationPatches } from "./operation-patches";
 
 describe("operationPatches", () => {
@@ -19,7 +19,7 @@ describe("operationPatches", () => {
 
     expect(
       operation.responses["200"].content["application/hal+json; charset=UTF-8"]
-        .schema,
+        .schema as unknown,
     ).toEqual({
       type: "array",
       items: { $ref: "#/components/schemas/EventType" },

@@ -1,17 +1,21 @@
 #!/usr/bin/env bun
 /**
- * Append a GitHub Actions job summary for unit or live Vitest runs.
+ * Append a GitHub Actions job summary for unit or live `bun test` runs.
  *
  * Usage:
- *   bun scripts/write-ci-test-summary.ts unit vitest-unit.json
- *   bun scripts/write-ci-test-summary.ts live vitest-live.json
+ *   bun scripts/write-ci-test-summary.ts unit junit-unit.xml
+ *   bun scripts/write-ci-test-summary.ts live junit-live.xml
+ *
+ * Expects Bun 1.5 JUnit XML from:
+ *   bun test --reporter=junit --reporter-outfile=... --reporter-junit-suites=flat
  */
 
 import { appendFileSync, readFileSync } from "node:fs";
 import {
   formatLiveCiSummaryMarkdown,
   formatUnitCiSummaryMarkdown,
-  type VitestReport,
+  parseJUnitXml,
+  type JUnitReport,
 } from "../src/test-support/ci-test-summary";
 
 const suite = process.argv[2];
@@ -19,21 +23,21 @@ const reportPath = process.argv[3];
 
 if (suite !== "unit" && suite !== "live") {
   console.error(
-    "Usage: bun scripts/write-ci-test-summary.ts <unit|live> <vitest-report.json>",
+    "Usage: bun scripts/write-ci-test-summary.ts <unit|live> <junit-report.xml>",
   );
   process.exit(1);
 }
 
 if (!reportPath) {
-  console.error("Missing Vitest JSON report path");
+  console.error("Missing JUnit XML report path");
   process.exit(1);
 }
 
-let report: VitestReport;
+let report: JUnitReport;
 try {
-  report = JSON.parse(readFileSync(reportPath, "utf8")) as VitestReport;
+  report = parseJUnitXml(readFileSync(reportPath, "utf8"));
 } catch (error) {
-  console.error(`Failed to read Vitest report: ${String(error)}`);
+  console.error(`Failed to read JUnit report: ${String(error)}`);
   process.exit(1);
 }
 

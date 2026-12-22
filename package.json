@@ -1,6 +1,6 @@
 {
   "name": "sams-rest-v2",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "Generated fetch SDK, types, and Zod schemas for the SAMS REST API v2.",
   "keywords": [
     "SAMS",
@@ -47,11 +47,12 @@
     "check": "bun check --no-script",
     "typecheck": "bun check --no-script",
     "build": "bun ./scripts/build.ts",
-    "test": "vitest run",
+    "test": "bun test",
+    "test:unit": "bun test",
     "generate": "env -u SAMS_API_KEY bun ./scripts/generate-client.ts",
-    "test:api": "SAMS_LIVE=1 vitest run src/live",
+    "test:api": "SAMS_LIVE=1 bun test --path-ignore-patterns= src/live",
     "bugs": "bun ./scripts/check-sams-bugs.ts",
-    "smoke": "SAMS_LIVE=1 vitest run src/live/sams-smoke.live.test.ts",
+    "smoke": "SAMS_LIVE=1 bun test --path-ignore-patterns= src/live/sams-smoke.live.test.ts",
     "swagger:drift": "bun ./scripts/check-sams-swagger-drift.ts",
     "notify": "bun ./scripts/health-notify/sams-notify.ts",
     "notify:close": "bun ./scripts/health-notify/sams-notify-close.ts",
@@ -63,11 +64,11 @@
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",
+    "@mswjs/interceptors": "0.45.15",
+    "@types/bun": "1.5.0",
     "@types/node": "^26.6.12",
     "msw": "^3.0.11",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "typescript": ">=5.5 || >=6.0.0"
