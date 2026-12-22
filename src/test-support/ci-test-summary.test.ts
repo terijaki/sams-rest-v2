@@ -92,4 +92,15 @@ describe("ci-test-summary", () => {
       "skipped",
     ]);
   });
+
+  it("decodes XML entities in a single pass without double-unescaping", () => {
+    const report = parseJUnitXml(`<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="bun test" tests="1" failures="0" skipped="0" time="0.01">
+  <testsuite name="x.test.ts" tests="1" failures="0" skipped="0" time="0.01">
+    <testcase name="suite &amp;gt; literal" classname="x.test.ts" time="0.001" assertions="1" />
+  </testsuite>
+</testsuites>`);
+    expect(report.testcases[0]?.name).toBe("suite &gt; literal");
+    expect(report.testcases[0]?.title).toBe("suite &gt; literal");
+  });
 });

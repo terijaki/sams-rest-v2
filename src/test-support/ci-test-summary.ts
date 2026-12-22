@@ -42,14 +42,21 @@ function statusIcon(status: string): string {
   }
 }
 
+/** Single-pass XML unescape so `&amp;gt;` stays `&gt;` (CodeQL js/double-escaping). */
 function decodeXmlEntities(value: string): string {
-  return value
-    .replaceAll("&gt;", ">")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&amp;", "&")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'");
+  return value.replace(
+    /&(?:amp|lt|gt|quot|apos);/g,
+    (entity) => XML_ENTITIES[entity] ?? entity,
+  );
 }
+
+const XML_ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+};
 
 function attributeValue(attrs: string, name: string): string | undefined {
   const match = attrs.match(new RegExp(`\\b${name}="([^"]*)"`));
