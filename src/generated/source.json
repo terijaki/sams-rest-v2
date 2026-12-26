@@ -4929,8 +4929,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -5025,8 +5024,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5106,8 +5104,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5221,8 +5218,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5270,8 +5266,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -5334,8 +5329,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5382,8 +5376,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5434,8 +5427,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5561,8 +5553,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5610,8 +5601,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -5687,8 +5677,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5814,8 +5803,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5863,8 +5851,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -5916,8 +5903,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -5963,8 +5949,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6011,8 +5996,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6058,8 +6042,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6099,8 +6082,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6148,8 +6130,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -6290,8 +6271,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -6372,8 +6352,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6615,8 +6594,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6827,8 +6805,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             },
             "nullable": true
           },
@@ -6882,8 +6859,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -6933,8 +6909,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7176,8 +7151,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7223,8 +7197,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7316,8 +7289,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7363,8 +7335,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7412,8 +7383,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7548,8 +7518,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
@@ -7594,8 +7563,7 @@
           "_embedded": {
             "type": "object",
             "additionalProperties": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "attributes": {
