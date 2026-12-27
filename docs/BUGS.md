@@ -1,6 +1,6 @@
 # SAMS API — Known Bugs & Quirks
 
-Tested against `https://www.volleyball-baden.de/api/v2` on **2026-12-22**.  
+Tested against `https://www.volleyball-baden.de/api/v2` on **2026-12-27**.  
 All findings are verified against the remote Swagger spec at `https://www.volleyball-baden.de/api/v2/swagger.json`.  
 All issues are upstream API defects, unless noted otherwise.
 
@@ -24,7 +24,7 @@ Resolved bugs stay in the index with severity **Fixed** and a `resolved` date in
 | 10  | `embedded-sub-competitions-array`      | `GET /super-competitions`                                             | Medium   | `_embedded.sub_competitions` is a JSON array but spec models `_embedded` values as objects (record), breaking strict validators |
 | 11  | `matchday-date-format`                 | `GET /leagues/{uuid}/match-days`, `GET /match-days`                   | Low      | `matchdate` declared as `format: date-time` but API returns a date-only string (`YYYY-MM-DD`)                                   |
 | 12  | `event-types-array-response`           | `GET /event-types`                                                    | Medium   | Returns a JSON array of event types but spec declares a single `EventType` object                                               |
-| 13  | `hal-links-embedded-refs`              | Most HAL resources                                                    | High     | `Links`/`Embedded` remain `{ empty?: boolean }` stubs (`LinkDto` is back); API still returns link maps and `null`               |
+| 13  | `hal-links-embedded-refs`              | Most HAL resources                                                    | High     | `Links`/`Embedded` remain `{ empty?: boolean }` stubs; `LinkDto` flaps in/out of components; API still sends HAL maps and null  |
 
 Slug is the stable code identifier (`src/upstream/bugs.ts`). Numeric `#` is kept for weekly report history.
 
@@ -179,6 +179,7 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 
 **Endpoint:** `GET /super-competitions` (embedded sub-competitions per operation description)  
 **Discovered:** 2026-08-27 (PR #11 live CI, `getAllSuperCompetitions` Zod failure)  
+**Re-checked:** 2026-12-27 — still present (API returns arrays; spec still models `_embedded` values as objects). Weekly health on 2026-12-26 briefly reported Fixed because the live swagger temporarily lacked an inline `additionalProperties: { type: object }` shape (likely `$ref` to the `Embedded` stub while `LinkDto` was also missing); the probe now treats that `$ref` as object-shaped so it does not false-report Fixed.  
 **Spec (`SuperCompetitionDto._embedded`):** `type: object` with `additionalProperties: { type: object }` — each embedded key maps to an object.  
 **Actual:** Sub-competitions are returned as a HAL array under `_embedded.sub_competitions`.
 
@@ -191,7 +192,7 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ```
 
 **Impact:** Code generators emit `z.record(…, z.object(…))` for `_embedded`, which rejects array payloads (`expected record, received array`). Same HAL looseness applies to `CompetitionDto._embedded`.  
-**Workaround:** Replace `_embedded` with `{ type: "object", additionalProperties: true }` on `CompetitionDto` and `SuperCompetitionDto` in `src/codegen/schema-patches.ts`. Live probe: `embedded-sub-competitions-array` (`bun run bugs`).
+**Workaround:** Keep replacing `_embedded` with `{ type: "object", additionalProperties: true }` on `CompetitionDto` and `SuperCompetitionDto` in `src/codegen/schema-patches.ts`. Live probe: `embedded-sub-competitions-array` (`bun run bugs`).
 
 ---
 
@@ -238,9 +239,9 @@ Note that the `time` is a separate string field (`HH:mm`), confirming the intent
 ### Bug 13 — HAL `_links` / `_embedded` collapsed to stub component refs
 
 **Discovered:** 2026-11-28 (swagger regeneration / PR #36 review)  
-**Re-checked:** 2026-12-22  
-**Spec:** `Links` and `Embedded` components are still `{ empty?: boolean }` stubs. `LinkDto` (`{ href: string }`) is back in upstream components and matches what this package previously re-injected. Most DTO `_links` / `_embedded` properties are again inline HAL maps; only a few schemas (e.g. `HalRepresentation`, `MatchTeamStatisticsDto`) still `$ref` the stub `Links`/`Embedded` components.  
+**Re-checked:** 2026-12-27  
+**Spec:** `Links` and `Embedded` components are still `{ empty?: boolean }` stubs. `LinkDto` (`{ href: string }`) is usually present in upstream components, but it disappeared again on 2026-12-26 while many DTO `_links` maps (and this package’s `Links` rewrite) still `$ref` it — regeneration then fails with `Reference not found: #/components/schemas/LinkDto`. Most DTO `_links` / `_embedded` properties are inline HAL maps; only a few schemas (e.g. `HalRepresentation`, `MatchTeamStatisticsDto`) still `$ref` the stub `Links`/`Embedded` components.  
 **Actual:** Responses still use HAL link maps (`{ self: { href: "…" } }`) and often send `null` for unset HAL sections — unchanged API behaviour.  
-**Impact:** Generated Zod that trusts the stub `Links`/`Embedded` shapes (or treats `_links`/`_embedded` as optional-only) rejects live payloads when those fields are `null` or real link maps.  
-**Workaround:** Keep rewriting `Links`/`Embedded` to map shapes and expand remaining DTO `$ref`s to nullable HAL maps in `src/codegen/schema-patches.ts` before regenerating. Do **not** re-inject `LinkDto` — upstream already provides an equivalent schema.  
+**Impact:** Generated Zod that trusts the stub `Links`/`Embedded` shapes (or treats `_links`/`_embedded` as optional-only) rejects live payloads when those fields are `null` or real link maps. Missing `LinkDto` breaks codegen entirely.  
+**Workaround:** Keep rewriting `Links`/`Embedded` to map shapes and expand remaining DTO `$ref`s to nullable HAL maps in `src/codegen/schema-patches.ts`. Re-inject `LinkDto` via `openApiInputPatch` when upstream omits it (no-op when present).  
 **Live probe:** `hal-links-embedded-refs` (`bun run bugs`) — fails open while `Links` remains the `{ empty?: boolean }` stub.
