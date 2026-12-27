@@ -569,8 +569,8 @@ export const zCompetitionMatchDto = z.object({
     team2Mvp: zMostValuablePlayerDto.nullish(),
     matchGroupUuid: z.string().nullish(),
     competitionUuid: z.string().nullish(),
-    delayPossible: z.boolean().nullish(),
-    indefinitelyRescheduled: z.boolean().nullish()
+    indefinitelyRescheduled: z.boolean().nullish(),
+    delayPossible: z.boolean().nullish()
 });
 
 export const zCompetitionMatchPage = z.object({
@@ -677,8 +677,8 @@ export const zLeagueMatchDto = z.object({
     team2Mvp: zMostValuablePlayerDto.nullish(),
     matchDayUuid: z.string().nullish(),
     leagueUuid: z.string().nullish(),
-    delayPossible: z.boolean().nullish(),
-    indefinitelyRescheduled: z.boolean().nullish()
+    indefinitelyRescheduled: z.boolean().nullish(),
+    delayPossible: z.boolean().nullish()
 });
 
 export const zLeagueMatchPage = z.object({
