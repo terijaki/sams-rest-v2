@@ -22,6 +22,31 @@ type SchemaPatch = (schema: SchemaObject) => void;
 
 const LINK_DTO_REF = "#/components/schemas/LinkDto";
 
+/** HAL link object shape. Upstream sometimes omits this component while DTOs still `$ref` it. */
+export const linkDtoOpenApiSchema = {
+  type: "object",
+  properties: {
+    href: { type: "string" },
+  },
+} as const;
+
+/**
+ * Ensure `LinkDto` exists before hey-api resolves `$ref`s.
+ * upstream: hal-links-embedded-refs — LinkDto flapped out of components on 2026-12-26
+ * (`Reference not found: #/components/schemas/LinkDto`) while DTO `_links` maps and our
+ * `Links` rewrite still reference it. No-op when upstream already ships the schema.
+ */
+export function openApiInputPatch(spec: unknown): void {
+  if (typeof spec !== "object" || spec === null) return;
+  const components = (
+    spec as { components?: { schemas?: Record<string, unknown> } }
+  ).components;
+  if (!components?.schemas) return;
+  if (!components.schemas.LinkDto) {
+    components.schemas.LinkDto = { ...linkDtoOpenApiSchema };
+  }
+}
+
 function halPropertyIsRef(
   property: unknown,
   component: "Links" | "Embedded",
@@ -189,7 +214,7 @@ function patchMatchDayDto(schema: SchemaObject): void {
  */
 export const schemaPatches: Record<string, SchemaPatch> = {
   // upstream: hal-links-embedded-refs (discovered 2026-11-28) — `Links`/`Embedded` remain
-  // `{ empty?: boolean }` stubs (LinkDto is upstream again; most DTOs already inline HAL maps).
+  // `{ empty?: boolean }` stubs. LinkDto usually exists upstream but can flap; see openApiInputPatch.
   Links: patchLinksComponentSchema,
   Embedded: patchEmbeddedComponentSchema,
   // Match DTOs — discovered 2026-02-22.

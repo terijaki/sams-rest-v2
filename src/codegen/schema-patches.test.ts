@@ -4,6 +4,8 @@ import {
   applySchemaPatchPipeline,
   halEmbeddedMapProperty,
   halLinksMapProperty,
+  linkDtoOpenApiSchema,
+  openApiInputPatch,
   patchHalDtoProperties,
   schemaPatches,
   type SchemaObject,
@@ -203,9 +205,35 @@ describe("schemaPatches", () => {
     expect(schema.properties.name.nullable).toBe(true);
   });
 
+  it("injects LinkDto when upstream omits it (openApiInputPatch)", () => {
+    const missing: { components: { schemas: Record<string, unknown> } } = {
+      components: { schemas: {} },
+    };
+    openApiInputPatch(missing);
+    expect(missing.components.schemas.LinkDto).toEqual(linkDtoOpenApiSchema);
+
+    const present: { components: { schemas: Record<string, unknown> } } = {
+      components: {
+        schemas: {
+          LinkDto: {
+            type: "object",
+            properties: {
+              href: { type: "string" },
+              templated: { type: "boolean" },
+            },
+          },
+        },
+      },
+    };
+    openApiInputPatch(present);
+    expect(present.components.schemas.LinkDto).toEqual({
+      type: "object",
+      properties: { href: { type: "string" }, templated: { type: "boolean" } },
+    });
+  });
+
   it("restores HAL link and embedded maps from Links/Embedded $refs (hal-links-embedded-refs)", () => {
-    // Upstream again ships LinkDto (`{ href: string }`); we only rewrite the
-    // stub Links/Embedded components and expand remaining DTO `$ref`s.
+    // Links/Embedded stubs still need rewriting; LinkDto is ensured by openApiInputPatch.
     const linksComponent: SchemaObject = {
       properties: { empty: { type: "boolean" } },
     };
@@ -285,6 +313,8 @@ describe("generate-client.ts", () => {
     );
     expect(source).toContain("SAMS_SWAGGER_URL");
     expect(source).toContain("delete process.env.SAMS_API_KEY");
+    expect(source).toContain("openApiInputPatch");
+    expect(source).toMatch(/input:\s*openApiInputPatch/);
     expect(source).not.toMatch(/headers:[\s\S]{0,200}X-API-Key/);
     expect(source).not.toMatch(/Authorization/);
   });

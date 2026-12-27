@@ -689,8 +689,8 @@ export type CompetitionMatchDto = {
     team2Mvp?: MostValuablePlayerDto | null;
     matchGroupUuid?: string | null;
     competitionUuid?: string | null;
-    delayPossible?: boolean | null;
     indefinitelyRescheduled?: boolean | null;
+    delayPossible?: boolean | null;
 };
 
 export type CompetitionMatchPage = {
@@ -888,8 +888,8 @@ export type LeagueMatchDto = {
     team2Mvp?: MostValuablePlayerDto | null;
     matchDayUuid?: string | null;
     leagueUuid?: string | null;
-    delayPossible?: boolean | null;
     indefinitelyRescheduled?: boolean | null;
+    delayPossible?: boolean | null;
 };
 
 export type LeagueMatchPage = {
