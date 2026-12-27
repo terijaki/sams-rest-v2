@@ -37,6 +37,7 @@ export async function listOpenIssues(
     title: string;
     state: string;
     labels: { name: string }[];
+    assignees?: { login: string }[];
     pull_request?: unknown;
   }>;
 
@@ -47,6 +48,9 @@ export async function listOpenIssues(
       title: item.title,
       state: item.state,
       labels: item.labels,
+      assignees: (item.assignees ?? []).map((assignee) => ({
+        login: assignee.login,
+      })),
     }));
 }
 
@@ -55,7 +59,12 @@ export async function createIssue(
   token: string,
   owner: string,
   repo: string,
-  payload: { title: string; body: string; labels: string[] },
+  payload: {
+    title: string;
+    body: string;
+    labels: string[];
+    assignees?: string[];
+  },
 ): Promise<{ number: number; html_url: string }> {
   const response = await fetchImpl(
     `https://api.github.com/repos/${owner}/${repo}/issues`,
@@ -95,6 +104,83 @@ export async function updateIssue(
     );
   }
   return (await response.json()) as { number: number; html_url: string };
+}
+
+export async function addIssueAssignees(
+  fetchImpl: GitHubFetch,
+  token: string,
+  owner: string,
+  repo: string,
+  issueNumber: number,
+  assignees: string[],
+): Promise<void> {
+  const response = await fetchImpl(
+    `https://api.github.com/repos/${owner}/${repo}/issues/${issueNumber}/assignees`,
+    {
+      method: "POST",
+      headers: githubHeaders(token),
+      body: JSON.stringify({ assignees }),
+    },
+  );
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(
+      `Failed to assign issue #${issueNumber}: HTTP ${response.status}\n${text}`,
+    );
+  }
+}
+
+export async function removeIssueAssignees(
+  fetchImpl: GitHubFetch,
+  token: string,
+  owner: string,
+  repo: string,
+  issueNumber: number,
+  assignees: string[],
+): Promise<void> {
+  const response = await fetchImpl(
+    `https://api.github.com/repos/${owner}/${repo}/issues/${issueNumber}/assignees`,
+    {
+      method: "DELETE",
+      headers: githubHeaders(token),
+      body: JSON.stringify({ assignees }),
+    },
+  );
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(
+      `Failed to unassign issue #${issueNumber}: HTTP ${response.status}\n${text}`,
+    );
+  }
+}
+
+/**
+ * Ensures the repository owner is assigned. When already assigned, unassigns
+ * then reassigns so GitHub emits a fresh `issues.assigned` webhook event.
+ */
+export async function refreshIssueAssignee(
+  fetchImpl: GitHubFetch,
+  token: string,
+  owner: string,
+  repo: string,
+  issueNumber: number,
+  assigneeLogin: string,
+  alreadyAssigned: boolean,
+): Promise<"assigned" | "reassigned"> {
+  if (alreadyAssigned) {
+    await removeIssueAssignees(fetchImpl, token, owner, repo, issueNumber, [
+      assigneeLogin,
+    ]);
+    await addIssueAssignees(fetchImpl, token, owner, repo, issueNumber, [
+      assigneeLogin,
+    ]);
+    return "reassigned";
+  }
+
+  await addIssueAssignees(fetchImpl, token, owner, repo, issueNumber, [
+    assigneeLogin,
+  ]);
+  return "assigned";
 }
 
 export async function closeIssueWithComment(

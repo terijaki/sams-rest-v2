@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   issues: write
   id-token: write
 
@@ -41,80 +41,6 @@ jobs:
           bun run swagger:drift \
             /tmp/committed-source.json \
             src/generated/source.json
-
-      - name: Upload regenerated client
-        if: steps.diff.outputs.has_drift == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: generated-client
-          path: src/generated
-          include-hidden-files: true
-
-  pr-drift:
-    name: "Health: drift PR"
-    needs: [swagger-drift, regenerate]
-    if: |
-      always() &&
-      needs.swagger-drift.outputs.has_drift == 'true' &&
-      needs.regenerate.outputs.failed == 'false'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    outputs:
-      pr_url: ${{ steps.pr.outputs.pr_url }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .bun-version
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Restore regenerated client
-        uses: actions/download-artifact@v8
-        with:
-          name: generated-client
-          path: src/generated
-
-      - name: Open or update drift PR
-        id: pr
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          BRANCH="sams-swagger-drift"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout -B "$BRANCH" origin/main
-          git reset
-          git add -- src/generated/
-          if git diff --cached --quiet; then
-            echo "No generated-file changes after artifact restore."
-            exit 0
-          fi
-          git commit -m "fix: regenerate SAMS client from upstream swagger"
-          git push -u origin "$BRANCH" --force-with-lease
-
-          PR_URL=$(gh pr list --head "$BRANCH" --base main --state open --json url -q '.[0].url')
-          if [ -z "$PR_URL" ]; then
-            if ! PR_URL=$(gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "fix: regenerate SAMS client from upstream swagger" \
-              --body "Automated weekly update from upstream OpenAPI drift. Review, approve, and merge to release."); then
-              echo "::error::Failed to open drift PR (branch pushed: $BRANCH)."
-              echo "Enable Settings → Actions → General → Workflow permissions →"
-              echo "'Allow GitHub Actions to create and approve pull requests', then re-run."
-              echo "Until then, open a PR from branch \`$BRANCH\` manually."
-              exit 1
-            fi
-          fi
-          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
 
   bug-check:
     name: "Health: bug probes"
@@ -203,7 +129,7 @@ jobs:
 
   notify:
     name: "Health: notify"
-    needs: [swagger-drift, bug-check, regenerate, pr-drift]
+    needs: [swagger-drift, bug-check, regenerate]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -230,8 +156,7 @@ jobs:
           needs.regenerate.outputs.failed == 'true' ||
           needs.swagger-drift.result == 'failure' ||
           needs.bug-check.result == 'failure' ||
-          needs.regenerate.result == 'failure' ||
-          needs.pr-drift.result == 'failure'
+          needs.regenerate.result == 'failure'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HAS_DRIFT: ${{ needs.swagger-drift.outputs.has_drift }}
@@ -244,8 +169,6 @@ jobs:
           SWAGGER_DRIFT_RESULT: ${{ needs.swagger-drift.result }}
           BUG_CHECK_RESULT: ${{ needs.bug-check.result }}
           REGENERATE_RESULT: ${{ needs.regenerate.result }}
-          PR_DRIFT_RESULT: ${{ needs.pr-drift.result }}
-          DRIFT_PR_URL: ${{ needs.pr-drift.outputs.pr_url }}
         run: bun run notify
 
       - name: Close health tracker when all clear
@@ -255,8 +178,7 @@ jobs:
           needs.regenerate.result == 'success' &&
           needs.swagger-drift.outputs.has_drift != 'true' &&
           needs.bug-check.outputs.has_fixed != 'true' &&
-          needs.regenerate.outputs.failed != 'true' &&
-          (needs.pr-drift.result == 'success' || needs.pr-drift.result == 'skipped')
+          needs.regenerate.outputs.failed != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run notify:close

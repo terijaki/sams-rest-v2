@@ -3,6 +3,7 @@ import {
   duplicateHealthIssues,
   healthIssueLabels,
   isSamsHealthTrackerIssue,
+  issueAssignedTo,
   pickCanonicalHealthIssue,
   type GitHubIssueListItem,
 } from "./sams-health-github";
@@ -11,12 +12,14 @@ function issue(
   number: number,
   title: string,
   labels: string[] = [],
+  assignees: string[] = [],
 ): GitHubIssueListItem {
   return {
     number,
     title,
     state: "open",
     labels: labels.map((name) => ({ name })),
+    assignees: assignees.map((login) => ({ login })),
   };
 }
 
@@ -59,5 +62,15 @@ describe("sams-health-github", () => {
       28,
     );
     expect(duplicates.map((entry) => entry.number)).toEqual([29, 30]);
+  });
+
+  it("detects whether an issue is already assigned to a login", () => {
+    expect(
+      issueAssignedTo(issue(1, "[SAMS] a", [], ["repo-owner"]), "repo-owner"),
+    ).toBe(true);
+    expect(
+      issueAssignedTo(issue(1, "[SAMS] a", [], ["Repo-Owner"]), "repo-owner"),
+    ).toBe(true);
+    expect(issueAssignedTo(issue(1, "[SAMS] a"), "repo-owner")).toBe(false);
   });
 });

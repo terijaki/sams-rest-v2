@@ -11,7 +11,17 @@ export type GitHubIssueListItem = {
   title: string;
   state: string;
   labels: { name: string }[];
+  assignees: { login: string }[];
 };
+
+export function issueAssignedTo(
+  issue: Pick<GitHubIssueListItem, "assignees">,
+  login: string,
+): boolean {
+  return issue.assignees.some(
+    (assignee) => assignee.login.toLowerCase() === login.toLowerCase(),
+  );
+}
 
 export function isSamsHealthTrackerIssue(issue: {
   title: string;

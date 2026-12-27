@@ -7,11 +7,13 @@ import {
   closeIssueWithComment,
   createIssue,
   listOpenIssues,
+  refreshIssueAssignee,
   updateIssue,
 } from "./sams-health-github-api";
 import {
   duplicateHealthIssues,
   healthIssueLabels,
+  issueAssignedTo,
   pickCanonicalHealthIssue,
 } from "./sams-health-github";
 
@@ -34,8 +36,6 @@ function readNotifyInput() {
     swaggerJobFailed: process.env.SWAGGER_DRIFT_RESULT === "failure",
     bugCheckJobFailed: process.env.BUG_CHECK_RESULT === "failure",
     regenJobFailed: process.env.REGENERATE_RESULT === "failure",
-    prDriftJobFailed: process.env.PR_DRIFT_RESULT === "failure",
-    driftPrUrl: process.env.DRIFT_PR_URL ?? "",
     driftSummaryMarkdown: process.env.DRIFT_SUMMARY_MARKDOWN ?? "",
   };
 }
@@ -44,13 +44,21 @@ export async function upsertHealthNotifyIssue(options: {
   token: string;
   owner: string;
   repo: string;
+  /** Repository owner login (`GITHUB_REPOSITORY_OWNER`); assigned on every alert. */
+  assigneeLogin: string;
   fetchImpl?: typeof fetch;
 }): Promise<{
   number: number;
   html_url: string;
   action: "created" | "updated";
+  assignment: "assigned" | "reassigned";
 }> {
   const fetchImpl = options.fetchImpl ?? fetch;
+  const assigneeLogin = options.assigneeLogin.trim();
+  if (!assigneeLogin) {
+    throw new Error("Missing assigneeLogin (GITHUB_REPOSITORY_OWNER)");
+  }
+
   const input = readNotifyInput();
   if (!input.runUrl) {
     throw new Error("Missing RUN_URL");
@@ -68,6 +76,7 @@ export async function upsertHealthNotifyIssue(options: {
 
   let result: { number: number; html_url: string };
   let action: "created" | "updated";
+  let assignment: "assigned" | "reassigned";
 
   if (canonical) {
     result = await updateIssue(
@@ -84,6 +93,15 @@ export async function upsertHealthNotifyIssue(options: {
       },
     );
     action = "updated";
+    assignment = await refreshIssueAssignee(
+      fetchImpl,
+      options.token,
+      options.owner,
+      options.repo,
+      canonical.number,
+      assigneeLogin,
+      issueAssignedTo(canonical, assigneeLogin),
+    );
 
     const duplicates = duplicateHealthIssues(openIssues, canonical.number);
     for (const duplicate of duplicates) {
@@ -106,10 +124,12 @@ export async function upsertHealthNotifyIssue(options: {
         title: issue.title,
         body: issue.body,
         labels,
+        assignees: [assigneeLogin],
       },
     );
     action = "created";
+    assignment = "assigned";
   }
 
-  return { ...result, action };
+  return { ...result, action, assignment };
 }
