@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "bun:test";
 import { PROBED_UPSTREAM_BUGS, UPSTREAM_BUGS, type UpstreamBug } from "./bugs";
-import { IMPLEMENTED_BUG_PROBE_SLUGS, PROBED_BUG_SLUGS } from "./bug-probes";
+import {
+  embeddedSpecExpectsObjectValues,
+  IMPLEMENTED_BUG_PROBE_SLUGS,
+  PROBED_BUG_SLUGS,
+} from "./bug-probes";
 
 describe("upstream bug registry", () => {
   it("assigns unique ids and slugs", () => {
@@ -38,5 +42,26 @@ describe("upstream bug registry", () => {
       expect(bug.resolved).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(bug.probed).toBe(false);
     }
+  });
+
+  it("treats Embedded $ref and object additionalProperties as object-shaped _embedded", () => {
+    expect(
+      embeddedSpecExpectsObjectValues({
+        type: "object",
+        additionalProperties: { type: "object" },
+      }),
+    ).toBe(true);
+    expect(
+      embeddedSpecExpectsObjectValues({
+        $ref: "#/components/schemas/Embedded",
+      }),
+    ).toBe(true);
+    expect(
+      embeddedSpecExpectsObjectValues({
+        type: "object",
+        additionalProperties: true,
+      }),
+    ).toBe(false);
+    expect(embeddedSpecExpectsObjectValues(undefined)).toBe(false);
   });
 });

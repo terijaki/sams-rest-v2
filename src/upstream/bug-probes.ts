@@ -96,6 +96,24 @@ function schemaProperties(
   return components?.schemas?.[schemaName]?.properties;
 }
 
+/**
+ * Spec side of `embedded-sub-competitions-array`: true when `_embedded` values are
+ * modeled as objects (inline `additionalProperties: { type: object }` or `$ref` to
+ * the stub `Embedded` component). Treat `$ref: Embedded` as object-shaped so a
+ * temporary stub rewrite does not false-report the bug as fixed (seen 2026-12-26).
+ */
+export function embeddedSpecExpectsObjectValues(
+  embeddedSpec: unknown,
+): boolean {
+  if (typeof embeddedSpec !== "object" || embeddedSpec === null) return false;
+  const value = embeddedSpec as {
+    $ref?: string;
+    additionalProperties?: { type?: string };
+  };
+  if (value.$ref === "#/components/schemas/Embedded") return true;
+  return value.additionalProperties?.type === "object";
+}
+
 const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
   "team-logo-screen-null": async (apiKey) => {
     try {
@@ -485,10 +503,12 @@ const bugProbes: Partial<Record<UpstreamBugSlug, BugProbe>> = {
           "Failed to fetch swagger.json",
         );
       }
-      const embeddedSpec = schemaProperties(spec, "SuperCompetitionDto")
-        ?._embedded as { additionalProperties?: { type?: string } } | undefined;
+      const embeddedSpec = schemaProperties(
+        spec,
+        "SuperCompetitionDto",
+      )?._embedded;
       const specExpectsObjectValues =
-        embeddedSpec?.additionalProperties?.type === "object";
+        embeddedSpecExpectsObjectValues(embeddedSpec);
       const currentSeasonUuid = await getCurrentSeasonUuid(apiKey);
       if (!currentSeasonUuid) {
         return bugResult(
