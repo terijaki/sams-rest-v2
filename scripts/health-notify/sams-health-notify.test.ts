@@ -5,7 +5,7 @@ import {
 } from "./sams-health-notify";
 
 const baseInput: HealthNotifyInput = {
-  runUrl: "https://github.com/terijaki/sams-rest-v2/actions/runs/33943493787",
+  runUrl: "https://github.com/example/sams-rest-v2/actions/runs/33943493787",
   date: "2026-09-05",
   hasDrift: false,
   hasFixed: false,
@@ -16,8 +16,6 @@ const baseInput: HealthNotifyInput = {
   swaggerJobFailed: false,
   bugCheckJobFailed: false,
   regenJobFailed: false,
-  prDriftJobFailed: false,
-  driftPrUrl: "",
   driftSummaryMarkdown: "",
 };
 
@@ -61,5 +59,8 @@ describe("buildHealthNotifyIssue", () => {
     expect(issue.title).toContain("⚠️ swagger drift");
     expect(issue.body).toContain("⚠️ Still present");
     expect(issue.body).not.toContain("Bug Check Job Failed");
+    expect(issue.body).not.toContain("pull request was opened");
+    expect(issue.body).not.toContain("drift PR");
+    expect(issue.body).toContain("bun run generate");
   });
 });

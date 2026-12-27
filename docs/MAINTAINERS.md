@@ -86,24 +86,21 @@ These are **separate** — configuring one does not configure the other.
 
 Job names use a `Category: detail` schema (e.g. `Test: unit`, `Release: version bump`).
 
-| Workflow           | Trigger                | Jobs                                                                                                      | Purpose                                                                                                           |
-| ------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                                            | Unit: lint/fmt/check, `bun test`, build, `bun audit --production`; live: `bun test src/live` with `SAMS_API_KEY`  |
-| `version-bump.yml` | PR opened/updated      | `Release: version bump`                                                                                   | Patch-bump `package.json` on PR branch when the PR touches `src/` (job always runs so branch protection can pass) |
-| `publish.yml`      | Merge to `main`        | `Test: verify`, `Release: publish`                                                                        | Verify (unit + build + live API) → `npm publish` (OIDC) and git tag/release only if the version is new on npm     |
-| `weekly.yml`       | Saturday cron / manual | `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: drift PR`, `Health: notify` | Swagger drift, live bugs, regenerate/verify, drift PR, actionable notifications                                   |
+| Workflow           | Trigger                | Jobs                                                                                  | Purpose                                                                                                           |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`           | PR                     | `Test: unit`, `Test: live API`                                                        | Unit: lint/fmt/check, `bun test`, build, `bun audit --production`; live: `bun test src/live` with `SAMS_API_KEY`  |
+| `version-bump.yml` | PR opened/updated      | `Release: version bump`                                                               | Patch-bump `package.json` on PR branch when the PR touches `src/` (job always runs so branch protection can pass) |
+| `publish.yml`      | Merge to `main`        | `Test: verify`, `Release: publish`                                                    | Verify (unit + build + live API) → `npm publish` (OIDC) and git tag/release only if the version is new on npm     |
+| `weekly.yml`       | Saturday cron / manual | `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: notify` | Swagger drift, live bugs, regenerate/verify, actionable notifications via `sams-health` issue assignment          |
 
 ### Weekly health check
 
-Jobs: `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: drift PR`, `Health: notify`.
+Jobs: `Health: swagger drift`, `Health: bug probes`, `Health: regenerate`, `Health: notify`.
 
 1. **Swagger drift** — regenerate without key, semantically compare `src/generated/source.json`
 2. **Bug check** — `bun run bugs` with `SAMS_API_KEY` (writes `$GITHUB_OUTPUT` / step summary)
 3. **Regenerate & verify** — `bun run generate`, lint/fmt/check, `bun test`, build
-4. **Drift PR** — pushes `sams-swagger-drift` from current `main` with **only** `src/generated/` changes (`bun install --frozen-lockfile` before commit)
-5. **Notify** — upserts a **single** open issue labeled `sams-health` (updates the lowest-number open `[SAMS]` issue and closes duplicate trackers). When the run is fully green with no drift and no newly fixed bugs, `bun run notify:close` closes open trackers until the next actionable run.
-
-**Required repo setting for step 4:** Settings → Actions → General → Workflow permissions → enable **Allow GitHub Actions to create and approve pull requests**. Without it, the branch is pushed but `gh pr create` fails with `GitHub Actions is not permitted to create or approve pull requests` (see issue #21).
+4. **Notify** — upserts a **single** open issue labeled `sams-health` (updates the lowest-number open `[SAMS]` issue and closes duplicate trackers), then assigns it to the repository owner (`GITHUB_REPOSITORY_OWNER`). When the open tracker is already assigned to that owner, notify unassigns and reassigns so GitHub emits a fresh `issues.assigned` webhook for external listeners. When the run is fully green with no drift and no newly fixed bugs, `bun run notify:close` closes open trackers until the next actionable run.
 
 ## Dependabot
 

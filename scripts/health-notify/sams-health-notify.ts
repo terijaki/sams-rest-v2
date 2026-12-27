@@ -18,8 +18,6 @@ export type HealthNotifyInput = {
   swaggerJobFailed: boolean;
   bugCheckJobFailed: boolean;
   regenJobFailed: boolean;
-  prDriftJobFailed: boolean;
-  driftPrUrl: string;
   driftSummaryMarkdown: string;
 };
 
@@ -61,12 +59,10 @@ export function buildHealthNotifyIssue(
   if (input.hasDrift) {
     titleParts.push("⚠️ swagger drift");
     sections.push(
-      `${buildSwaggerDriftSection({
+      buildSwaggerDriftSection({
         runUrl: input.runUrl,
         summaryMarkdown: input.driftSummaryMarkdown,
-      })}
-
-${input.driftPrUrl ? `A pull request was opened/updated with the regenerated client: ${input.driftPrUrl}\n\nReview, approve, and merge it. The version-bump workflow will patch-bump on the PR branch; [\`publish.yml\`](${input.runUrl.replace(/\/runs\/\d+$/, "")}/blob/main/.github/workflows/publish.yml) publishes after merge.` : "Verification passed; check the workflow run for the drift PR link."}`,
+      }),
     );
   }
 
@@ -103,13 +99,6 @@ The \`${input.failureStep || "regenerate"}\` step failed after pulling the lates
     titleParts.push("❌ drift check failed");
     sections.push(
       `## ❌ Swagger Drift Check Job Failed\n\nThe job itself failed (likely a network or tooling error).\n\n[View run](${input.runUrl})`,
-    );
-  }
-
-  if (input.prDriftJobFailed) {
-    titleParts.push("❌ drift PR failed");
-    sections.push(
-      `## ❌ Drift PR Failed\n\nSemantic drift was detected and verification passed, but opening/updating the drift pull request failed.\n\n[View run](${input.runUrl})`,
     );
   }
 
